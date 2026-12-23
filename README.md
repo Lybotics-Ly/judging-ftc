@@ -12,7 +12,9 @@ php artisan db:seed
 composer dev
 ```
 
-The seeder prints the demo accounts. It creates known passwords, so never run it in production.
+The seeder prints the demo accounts. It creates known passwords, so never run it in production. There, use `php artisan demo:add`, which adds the same demo events with a random password and prints it.
+
+Super admins can delete all events, teams, scores and other accounts under **Settings > Reset data**.
 
 ## Roles
 

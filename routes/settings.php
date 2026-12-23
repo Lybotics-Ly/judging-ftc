@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\DataController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -20,6 +21,11 @@ Route::middleware(['auth'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+
+    Route::middleware('can:reset-data')->group(function () {
+        Route::get('settings/data', [DataController::class, 'edit'])->name('data.edit');
+        Route::delete('settings/data', [DataController::class, 'destroy'])->middleware('throttle:6,1')->name('data.destroy');
+    });
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

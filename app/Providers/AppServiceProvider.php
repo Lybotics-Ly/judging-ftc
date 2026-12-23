@@ -33,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
     protected function configureGates(): void
     {
         Gate::define('administer', fn (User $user): bool => $user->isAdmin());
+        Gate::define('reset-data', fn (User $user): bool => $user->isSuperAdmin());
         Gate::define('judge', fn (User $user): bool => $user->isJudge());
     }
 

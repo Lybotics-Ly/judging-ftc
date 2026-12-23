@@ -31,11 +31,11 @@ function templatePayload(AwardTemplate $template, array $overrides = []): array
 test('every admin page opens with seeded data', function () {
     $this->seed(DatabaseSeeder::class);
     $this->actingAs(User::query()->where('role', UserRole::SuperAdmin)->sole());
-    $event = Event::query()->sole();
+    $event = Event::query()->firstOrFail();
     $award = $event->awards()->firstOrFail();
 
     foreach ([
-        '/dashboard', '/events', '/events/create', "/events/{$event->id}/edit", "/events/{$event->id}/judge-assignments",
+        '/dashboard', '/settings/data', '/events', '/events/create', "/events/{$event->id}/edit", "/events/{$event->id}/judge-assignments",
         '/teams?sort=team_name&direction=desc&search=LYBOTICS', '/teams/create', '/teams/'.Team::query()->firstOrFail()->id.'/edit',
         '/awards?status=open', '/awards/create', "/awards/{$award->id}/edit",
         '/award-templates', '/award-templates/create', "/award-templates/{$award->award_template_id}/edit",
