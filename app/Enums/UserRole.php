@@ -13,17 +13,17 @@ enum UserRole: string
         return match ($this) {
             self::Judge => 'Judge',
             self::Admin => 'Admin',
-            self::SuperAdmin => 'Super Admin',
+            self::SuperAdmin => 'Super admin',
         };
     }
 
-    public function canAccessAdminPanel(): bool
+    /** @return list<self> */
+    public function assignableRoles(): array
     {
-        return in_array($this, [self::Admin, self::SuperAdmin]);
-    }
-
-    public function canManageEvents(): bool
-    {
-        return $this === self::SuperAdmin;
+        return match ($this) {
+            self::Judge => [],
+            self::Admin => [self::Judge],
+            self::SuperAdmin => self::cases(),
+        };
     }
 }

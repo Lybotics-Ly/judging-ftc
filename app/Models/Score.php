@@ -2,48 +2,37 @@
 
 namespace App\Models;
 
+use Database\Factories\ScoreFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable(['award_id', 'criterion_id', 'team_id', 'judge_id', 'score', 'notes', 'submitted_at'])]
 class Score extends Model
 {
-    /** @use HasFactory<\Database\Factories\ScoreFactory> */
+    /** @use HasFactory<ScoreFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'award_id',
-        'criterion_id',
-        'team_id',
-        'judge_id',
-        'score',
-        'notes',
-        'submitted_at',
-    ];
-
-    protected function casts(): array
-    {
-        return [
-            'score' => 'integer',
-            'submitted_at' => 'datetime',
-        ];
-    }
-
+    /** @return BelongsTo<Award, $this> */
     public function award(): BelongsTo
     {
         return $this->belongsTo(Award::class);
     }
 
+    /** @return BelongsTo<Criterion, $this> */
     public function criterion(): BelongsTo
     {
         return $this->belongsTo(Criterion::class);
     }
 
+    /** @return BelongsTo<Team, $this> */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function judge(): BelongsTo
     {
         return $this->belongsTo(User::class, 'judge_id');
@@ -54,9 +43,12 @@ class Score extends Model
         return $this->submitted_at !== null;
     }
 
-    public function submit(): void
+    /** @return array<string, string> */
+    protected function casts(): array
     {
-        $this->submitted_at = now();
-        $this->save();
+        return [
+            'score' => 'integer',
+            'submitted_at' => 'datetime',
+        ];
     }
 }

@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Award;
+use App\Models\Criterion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Criterion>
+ * @extends Factory<Criterion>
  */
 class CriterionFactory extends Factory
 {
@@ -17,9 +19,10 @@ class CriterionFactory extends Factory
     public function definition(): array
     {
         return [
+            'award_id' => Award::factory(),
             'name' => fake()->words(3, true),
             'description' => fake()->sentence(),
-            'weight' => fake()->randomFloat(2, 10, 50),
+            'weight' => 100,
             'max_score' => 10,
             'display_order' => 0,
         ];

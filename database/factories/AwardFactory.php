@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Award;
+use App\Models\Event;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Award>
+ * @extends Factory<Award>
  */
 class AwardFactory extends Factory
 {
@@ -17,13 +19,10 @@ class AwardFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->words(3, true).' Award',
+            'event_id' => Event::factory(),
+            'name' => ucfirst(fake()->word()).' Award',
             'code' => fake()->unique()->lexify('???-award'),
             'description' => fake()->sentence(),
-            'is_ranked' => true,
-            'is_hierarchical' => false,
-            'is_locked' => false,
-            'is_finalized' => false,
         ];
     }
 }

@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Award;
+use App\Models\AwardAssignment;
+use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\AwardAssignment>
+ * @extends Factory<AwardAssignment>
  */
 class AwardAssignmentFactory extends Factory
 {
@@ -17,7 +20,9 @@ class AwardAssignmentFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'award_id' => Award::factory(),
+            'team_id' => Team::factory(),
+            'level' => '1',
         ];
     }
 }

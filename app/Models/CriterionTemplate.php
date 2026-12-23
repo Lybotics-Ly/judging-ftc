@@ -2,33 +2,19 @@
 
 namespace App\Models;
 
+use Database\Factories\CriterionTemplateFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable(['award_template_id', 'name', 'description', 'weight', 'max_score', 'display_order'])]
 class CriterionTemplate extends Model
 {
-    /** @use HasFactory<\Database\Factories\CriterionTemplateFactory> */
+    /** @use HasFactory<CriterionTemplateFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'award_template_id',
-        'name',
-        'description',
-        'weight',
-        'max_score',
-        'display_order',
-    ];
-
-    protected function casts(): array
-    {
-        return [
-            'weight' => 'decimal:2',
-            'max_score' => 'integer',
-            'display_order' => 'integer',
-        ];
-    }
-
+    /** @return BelongsTo<AwardTemplate, $this> */
     public function awardTemplate(): BelongsTo
     {
         return $this->belongsTo(AwardTemplate::class);
@@ -39,11 +25,17 @@ class CriterionTemplate extends Model
         return Criterion::query()->create([
             'award_id' => $award->id,
             'criterion_template_id' => $this->id,
-            'name' => $this->name,
-            'description' => $this->description,
-            'weight' => $this->weight,
-            'max_score' => $this->max_score,
-            'display_order' => $this->display_order,
+            ...$this->only(['name', 'description', 'weight', 'max_score', 'display_order']),
         ]);
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'weight' => 'decimal:2',
+            'max_score' => 'integer',
+            'display_order' => 'integer',
+        ];
     }
 }

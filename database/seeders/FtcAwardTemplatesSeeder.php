@@ -13,7 +13,6 @@ class FtcAwardTemplatesSeeder extends Seeder
      */
     public function run(): void
     {
-        // Control Award
         $control = AwardTemplate::create([
             'name' => 'Control Award',
             'code' => 'control',
@@ -60,7 +59,6 @@ class FtcAwardTemplatesSeeder extends Seeder
             'display_order' => 4,
         ]);
 
-        // Design Award
         $design = AwardTemplate::create([
             'name' => 'Design Award',
             'code' => 'design',
@@ -107,7 +105,6 @@ class FtcAwardTemplatesSeeder extends Seeder
             'display_order' => 4,
         ]);
 
-        // Think Award
         $think = AwardTemplate::create([
             'name' => 'Think Award',
             'code' => 'think',
@@ -154,7 +151,6 @@ class FtcAwardTemplatesSeeder extends Seeder
             'display_order' => 4,
         ]);
 
-        // Innovation Award
         $innovation = AwardTemplate::create([
             'name' => 'Innovation Award',
             'code' => 'innovation',
@@ -192,7 +188,6 @@ class FtcAwardTemplatesSeeder extends Seeder
             'display_order' => 3,
         ]);
 
-        // Motivation Award
         $motivation = AwardTemplate::create([
             'name' => 'Motivation Award',
             'code' => 'motivation',
@@ -239,7 +234,6 @@ class FtcAwardTemplatesSeeder extends Seeder
             'display_order' => 4,
         ]);
 
-        // Connect Award
         $connect = AwardTemplate::create([
             'name' => 'Connect Award',
             'code' => 'connect',
@@ -277,7 +271,6 @@ class FtcAwardTemplatesSeeder extends Seeder
             'display_order' => 3,
         ]);
 
-        // Reach Award
         $reach = AwardTemplate::create([
             'name' => 'Reach Award',
             'code' => 'reach',
@@ -315,7 +308,6 @@ class FtcAwardTemplatesSeeder extends Seeder
             'display_order' => 3,
         ]);
 
-        // Sustain Award
         $sustain = AwardTemplate::create([
             'name' => 'Sustain Award',
             'code' => 'sustain',

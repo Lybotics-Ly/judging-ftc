@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\AwardTemplate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\AwardTemplate>
+ * @extends Factory<AwardTemplate>
  */
 class AwardTemplateFactory extends Factory
 {
@@ -17,7 +18,9 @@ class AwardTemplateFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => ucfirst(fake()->word()).' Award',
+            'code' => fake()->unique()->lexify('?????-award'),
+            'description' => fake()->sentence(),
         ];
     }
 }

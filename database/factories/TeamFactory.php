@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\Event;
+use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Team>
+ * @extends Factory<Team>
  */
 class TeamFactory extends Factory
 {
@@ -22,10 +23,9 @@ class TeamFactory extends Factory
             'team_name' => fake()->company().' Robotics',
             'school_organization' => fake()->company().' School',
             'city' => fake()->city(),
-            'state_province' => fake()->stateAbbr(),
-            'country' => 'USA',
-            'is_rookie' => fake()->boolean(20), // 20% chance of being rookie
-        ];
+            'state_province' => null,
+            'country' => 'Libya',
+            'is_rookie' => fake()->boolean(20),        ];
     }
 
     /**

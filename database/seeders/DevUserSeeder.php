@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\EventStatus;
 use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\Team;
@@ -17,10 +18,8 @@ class DevUserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seed FTC Award Templates first
         $this->call(FtcAwardTemplatesSeeder::class);
 
-        // Create Super Admin
         $superAdmin = User::create([
             'name' => 'Mohamed Elkmeshi',
             'email' => 'melkmeshi@ftc.test',
@@ -29,7 +28,6 @@ class DevUserSeeder extends Seeder
             'role' => UserRole::SuperAdmin,
         ]);
 
-        // Create Admins
         User::create([
             'name' => 'Admin User',
             'email' => 'admin@ftc.test',
@@ -46,7 +44,6 @@ class DevUserSeeder extends Seeder
             'role' => UserRole::Admin,
         ]);
 
-        // Create Judges
         $judges = [
             ['name' => 'Taha', 'email' => 'taha@ftc.test'],
             ['name' => 'Hend', 'email' => 'hend@ftc.test'],
@@ -71,30 +68,26 @@ class DevUserSeeder extends Seeder
         $this->command->info('   Admins: admin@ftc.test, islam@ftc.test / password');
         $this->command->info('   Judges: '.count($judgeUsers).' judges created (password: password)');
 
-        // Create Tripoli Event
         $tripoliEvent = Event::create([
             'name' => 'Tripoli Tournament',
             'code' => 'TRIPOLI-2026',
             'description' => 'FTC Tournament in Tripoli region',
             'event_date' => now()->addMonths(1),
             'location' => 'طرابلس',
-            'status' => 'judging',
+            'status' => EventStatus::Judging,
             'is_active' => true,
         ]);
 
-        // Initialize awards for event
         $eventService = app(EventService::class);
         $eventService->initializeEvent($tripoliEvent);
 
-        // Assign super admin to event
-        $tripoliEvent->users()->attach($superAdmin->id, ['can_score' => true, 'can_deliberate' => true]);
+        $tripoliEvent->users()->attach($superAdmin->id, ['can_score' => false, 'can_deliberate' => true]);
+        $tripoliEvent->users()->attach(User::query()->where('role', UserRole::Admin)->pluck('id'), ['can_score' => false, 'can_deliberate' => true]);
 
-        // Assign all judges to event
         foreach ($judgeUsers as $judge) {
             $tripoliEvent->users()->attach($judge->id, ['can_score' => true, 'can_deliberate' => false]);
         }
 
-        // Assign all judges to all awards
         foreach ($tripoliEvent->awards as $award) {
             foreach ($judgeUsers as $judge) {
                 $award->judges()->attach($judge->id);
@@ -103,7 +96,6 @@ class DevUserSeeder extends Seeder
 
         $this->command->info('✅ Created event: Tripoli Tournament');
 
-        // Tripoli Tournament Teams
         $tripoliTeams = [
             ['team_number' => 26252, 'team_name' => 'TLC Cyber Knights Team', 'city' => 'طرابلس'],
             ['team_number' => 24805, 'team_name' => 'Alnoor Robotics Team', 'city' => 'طرابلس'],
@@ -144,7 +136,6 @@ class DevUserSeeder extends Seeder
             ['team_number' => 19408, 'team_name' => 'LYBOTICS Cavalay Team', 'city' => 'طرابلس'],
         ];
 
-        // Create Tripoli teams and attach to event
         foreach ($tripoliTeams as $teamData) {
             $team = Team::create([
                 'team_number' => $teamData['team_number'],
