@@ -76,7 +76,7 @@ export function SortableHead({
         >
             <button
                 type="button"
-                className="inline-flex items-center gap-1 hover:text-foreground"
+                className="inline-flex items-center gap-1 hover:text-foreground pointer-coarse:min-h-11"
                 onClick={() =>
                     onSort({
                         sort: column,

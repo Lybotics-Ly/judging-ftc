@@ -57,7 +57,7 @@ export default function AwardTemplates({
                 <EmptyState title={t('No templates found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
-                    <Table>
+                    <Table stacked>
                         <TableHeader>
                             <TableRow>
                                 <SortableHead
@@ -90,24 +90,32 @@ export default function AwardTemplates({
                                     >
                                         {t(template.name)}
                                     </TableCell>
-                                    <TableCell>{template.code}</TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell label={t('Code')}>
+                                        {template.code}
+                                    </TableCell>
+                                    <TableCell
+                                        label={t('Criteria')}
+                                        className="tabular-nums"
+                                    >
                                         {template.criteria_templates_count}
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Used by')}
+                                        className="tabular-nums"
+                                    >
                                         {tChoice(
                                             ':count award|:count awards',
                                             template.awards_count,
                                         )}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell label={t('Type')}>
                                         {template.is_ranked
                                             ? t('Ranked')
                                             : t('Single winner')}
                                         {template.is_hierarchical &&
                                             ', hierarchical'}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell label={t('Status')}>
                                         <ToneBadge
                                             tone={
                                                 template.is_active

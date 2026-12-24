@@ -88,7 +88,7 @@ export default function Teams({
                 <EmptyState title={t('No teams found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
-                    <Table>
+                    <Table stacked>
                         <TableHeader>
                             <TableRow>
                                 <SortableHead
@@ -141,10 +141,13 @@ export default function Teams({
                                             {team.school_organization}
                                         </div>
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell label={t('Location')}>
                                         <bdi>{team.location}</bdi>
                                     </TableCell>
-                                    <TableCell className="space-x-1">
+                                    <TableCell
+                                        label={t('Events')}
+                                        className="space-x-1"
+                                    >
                                         {team.events.map((event) => (
                                             <ToneBadge key={event.id}>
                                                 {event.name}

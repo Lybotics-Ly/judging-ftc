@@ -167,7 +167,7 @@ function AwardRankings({ award }: { award: DeliberationAward }) {
             )}
             {award.rankings.length > 0 && (
                 <div className="overflow-hidden rounded-xl border">
-                    <Table>
+                    <Table stacked>
                         <TableHeader>
                             <TableRow>
                                 <TableHead>{t('Rank')}</TableHead>
@@ -269,7 +269,7 @@ function RankingRow({
 
     return (
         <TableRow>
-            <TableCell className="tabular-nums">
+            <TableCell label={t('Rank')} className="tabular-nums">
                 {ranking.rank}
                 {ranking.is_tied && (
                     <span className="ms-2 text-xs text-muted-foreground">
@@ -290,11 +290,14 @@ function RankingRow({
                     {ranking.team_name}
                 </div>
             </TableCell>
-            <TableCell className="text-end whitespace-nowrap tabular-nums">
+            <TableCell
+                label={t('Score')}
+                className="text-end whitespace-nowrap tabular-nums"
+            >
                 {ranking.weighted_score.toFixed(4)}
                 <ScoreBreakdown ranking={ranking} />
             </TableCell>
-            <TableCell>
+            <TableCell label={t('Judge variance')}>
                 <ToneBadge
                     tone={varianceTone[ranking.variance]}
                     className="capitalize"
@@ -302,10 +305,13 @@ function RankingRow({
                     {t(ranking.variance)}
                 </ToneBadge>
             </TableCell>
-            <TableCell className="text-end tabular-nums">
+            <TableCell
+                label={t('Criteria scored')}
+                className="text-end tabular-nums"
+            >
                 {ranking.completion}%
             </TableCell>
-            <TableCell>
+            <TableCell label={t('Winner')}>
                 {award.is_locked || award.is_finalized ? (
                     <div className="text-end font-medium">
                         {winnerLabel ?? '–'}

@@ -121,7 +121,7 @@ function AwardsTable({
 }) {
     return (
         <div className="overflow-hidden rounded-xl border">
-            <Table>
+            <Table stacked>
                 <TableHeader>
                     <TableRow>
                         <TableHead>{t('Award')}</TableHead>
@@ -151,59 +151,73 @@ function AwardsTable({
                                     )}
                                 </div>
                             </TableCell>
-                            <TableCell>
+                            <TableCell label={t('Status')}>
                                 <ToneBadge tone={awardStatusTone[award.status]}>
                                     {t(award.status)}
                                 </ToneBadge>
                             </TableCell>
-                            <TableCell className="text-end tabular-nums">
+                            <TableCell
+                                label={t('Judges')}
+                                className="text-end tabular-nums"
+                            >
                                 {award.stats.judges}
                             </TableCell>
-                            <TableCell className="text-end tabular-nums">
+                            <TableCell
+                                label={t('Completion')}
+                                className="text-end tabular-nums"
+                            >
                                 {award.stats.completion}%
                             </TableCell>
-                            <TableCell className="whitespace-nowrap tabular-nums">
-                                {!award.weights_valid && (
-                                    <span className="text-destructive">
-                                        {t('Weights are not 100%')}
-                                    </span>
-                                )}
-                                {award.top_teams.map((team) => (
-                                    <div key={team.team_id}>
-                                        {team.rank}. #{team.team_number}{' '}
-                                        <span className="text-muted-foreground">
-                                            {team.weighted_score.toFixed(4)}
+                            <TableCell
+                                label={t('Top ranked')}
+                                className="whitespace-nowrap tabular-nums"
+                            >
+                                <div>
+                                    {!award.weights_valid && (
+                                        <span className="text-destructive">
+                                            {t('Weights are not 100%')}
                                         </span>
-                                    </div>
-                                ))}
-                            </TableCell>
-                            <TableCell>
-                                {award.levels.map(({ level, label }) => {
-                                    const winner = award.winners.find(
-                                        (candidate) =>
-                                            candidate.level === level,
-                                    );
-
-                                    return (
-                                        <div key={level}>
+                                    )}
+                                    {award.top_teams.map((team) => (
+                                        <div key={team.team_id}>
+                                            {team.rank}. #{team.team_number}{' '}
                                             <span className="text-muted-foreground">
-                                                {label}:
-                                            </span>{' '}
-                                            {winner ? (
-                                                <>
-                                                    <bdi>
-                                                        #{winner.team_number}
-                                                    </bdi>{' '}
-                                                    <bdi>
-                                                        {winner.team_name}
-                                                    </bdi>
-                                                </>
-                                            ) : (
-                                                '–'
-                                            )}
+                                                {team.weighted_score.toFixed(4)}
+                                            </span>
                                         </div>
-                                    );
-                                })}
+                                    ))}
+                                </div>
+                            </TableCell>
+                            <TableCell label={t('Winners')}>
+                                <div>
+                                    {award.levels.map(({ level, label }) => {
+                                        const winner = award.winners.find(
+                                            (candidate) =>
+                                                candidate.level === level,
+                                        );
+
+                                        return (
+                                            <div key={level}>
+                                                <span className="text-muted-foreground">
+                                                    {label}:
+                                                </span>{' '}
+                                                {winner ? (
+                                                    <>
+                                                        <bdi>
+                                                            #
+                                                            {winner.team_number}
+                                                        </bdi>{' '}
+                                                        <bdi>
+                                                            {winner.team_name}
+                                                        </bdi>
+                                                    </>
+                                                ) : (
+                                                    '–'
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             </TableCell>
                             <TableCell className="text-end">
                                 <Button variant="outline" size="sm" asChild>

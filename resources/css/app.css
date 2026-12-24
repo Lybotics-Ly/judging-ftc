@@ -159,3 +159,61 @@
 [lang='ar'] :is(.tracking-tight, .tracking-tighter):lang(ar) {
     letter-spacing: normal;
 }
+
+@media (width < 64rem) {
+    table[data-stacked] :is(thead, tbody, td) {
+        display: block;
+    }
+
+    table[data-stacked] thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1rem;
+        padding: 0.25rem 0.75rem;
+    }
+
+    table[data-stacked] thead:not(:has(button)),
+    table[data-stacked] th:not(:has(button)) {
+        display: none;
+    }
+
+    table[data-stacked] th {
+        height: auto;
+        padding: 0;
+    }
+
+    table[data-stacked] tbody tr {
+        display: grid;
+        gap: 0.5rem;
+        padding: 0.875rem 0.75rem;
+    }
+
+    table[data-stacked] td {
+        min-width: 0;
+        padding: 0;
+        text-align: start;
+    }
+
+    [dir='rtl'] table[data-stacked] td {
+        text-align: right;
+    }
+
+    table[data-stacked] td[data-label]:empty {
+        display: none;
+    }
+
+    table[data-stacked] td[data-label]:not(:empty) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+    }
+
+    table[data-stacked] td[data-label]::before {
+        content: attr(data-label);
+        color: var(--muted-foreground);
+        font-weight: 400;
+    }
+}

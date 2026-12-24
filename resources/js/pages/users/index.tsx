@@ -90,7 +90,7 @@ export default function Users({
                 <EmptyState title={t('No users found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
-                    <Table>
+                    <Table stacked>
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="w-10">
@@ -127,7 +127,7 @@ export default function Users({
                         <TableBody>
                             {users.data.map((user) => (
                                 <TableRow key={user.id}>
-                                    <TableCell>
+                                    <TableCell label={t('Select')}>
                                         {user.role === 'judge' && (
                                             <Checkbox
                                                 aria-label={t('Select :name', {
@@ -160,7 +160,7 @@ export default function Users({
                                         {user.name}
                                     </TableCell>
                                     <TableCell>{user.email}</TableCell>
-                                    <TableCell>
+                                    <TableCell label={t('Role')}>
                                         <ToneBadge
                                             tone={
                                                 user.role === 'judge'
@@ -171,10 +171,16 @@ export default function Users({
                                             {user.role_label}
                                         </ToneBadge>
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Events')}
+                                        className="tabular-nums"
+                                    >
                                         {user.events_count}
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Awards')}
+                                        className="tabular-nums"
+                                    >
                                         {user.awards_count}
                                     </TableCell>
                                     <TableCell className="text-end">

@@ -72,7 +72,7 @@ export default function Assignments({
                 </EmptyState>
             ) : (
                 <div className="overflow-hidden rounded-xl border">
-                    <Table>
+                    <Table stacked>
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="sticky start-0 z-10 bg-background">
@@ -127,6 +127,7 @@ export default function Assignments({
                                     {judges.map((judge) => (
                                         <TableCell
                                             key={judge.id}
+                                            label={judge.name}
                                             className="text-center"
                                         >
                                             <Checkbox
@@ -151,7 +152,10 @@ export default function Assignments({
                                             />
                                         </TableCell>
                                     ))}
-                                    <TableCell className="text-end tabular-nums">
+                                    <TableCell
+                                        label={t('Judges')}
+                                        className="text-end tabular-nums"
+                                    >
                                         <bdi dir="ltr">
                                             {assignedJudges(award).length} /{' '}
                                             {judges.length}

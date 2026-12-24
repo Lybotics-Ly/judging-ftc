@@ -102,7 +102,7 @@ export default function Awards({
                 <EmptyState title={t('No awards found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
-                    <Table>
+                    <Table stacked>
                         <TableHeader>
                             <TableRow>
                                 <SortableHead
@@ -141,26 +141,32 @@ export default function Awards({
                                     >
                                         {t(award.name)}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell label={t('Event')}>
                                         <bdi>{award.event.name}</bdi>
                                         <div className="text-muted-foreground">
                                             {award.event.code}
                                         </div>
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Criteria')}
+                                        className="tabular-nums"
+                                    >
                                         {award.criteria_count}
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Judges')}
+                                        className="tabular-nums"
+                                    >
                                         {award.judges_count}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell label={t('Type')}>
                                         {award.is_ranked
                                             ? t('Ranked')
                                             : t('Single winner')}
                                         {award.is_hierarchical &&
                                             ', hierarchical'}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell label={t('Status')}>
                                         <ToneBadge
                                             tone={awardStatusTone[award.status]}
                                         >

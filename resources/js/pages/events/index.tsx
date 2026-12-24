@@ -99,7 +99,7 @@ export default function Events({
                 <EmptyState title={t('No events found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
-                    <Table>
+                    <Table stacked>
                         <TableHeader>
                             <TableRow>
                                 <SortableHead
@@ -140,18 +140,23 @@ export default function Events({
                                             {event.code}
                                         </div>
                                     </TableCell>
-                                    <TableCell>
-                                        <div className="whitespace-nowrap">
-                                            {event.date}
-                                        </div>
-                                        <div
-                                            className="text-muted-foreground"
-                                            dir="auto"
-                                        >
-                                            {event.location}
+                                    <TableCell label={t('Date')}>
+                                        <div className="max-lg:text-end">
+                                            <div className="whitespace-nowrap">
+                                                {event.date}
+                                            </div>
+                                            <div
+                                                className="text-muted-foreground"
+                                                dir="auto"
+                                            >
+                                                {event.location}
+                                            </div>
                                         </div>
                                     </TableCell>
-                                    <TableCell className="space-x-1">
+                                    <TableCell
+                                        label={t('Status')}
+                                        className="space-x-1"
+                                    >
                                         <ToneBadge
                                             tone={eventStatusTone(event.status)}
                                         >
@@ -163,13 +168,22 @@ export default function Events({
                                             </ToneBadge>
                                         )}
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Teams')}
+                                        className="tabular-nums"
+                                    >
                                         {event.teams_count}
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Awards')}
+                                        className="tabular-nums"
+                                    >
                                         {event.awards_count}
                                     </TableCell>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell
+                                        label={t('Judges')}
+                                        className="tabular-nums"
+                                    >
                                         {event.judges_count}
                                     </TableCell>
                                     <TableCell>

@@ -43,7 +43,7 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                         })}
                     </DialogDescription>
                 </DialogHeader>
-                <Table>
+                <Table stacked>
                     <TableHeader>
                         <TableRow>
                             <TableHead>{t('Criterion')}</TableHead>
@@ -61,13 +61,19 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                     <TableBody className="tabular-nums">
                         {ranking.criteria.map((criterion) => (
                             <TableRow key={criterion.id}>
-                                <TableCell dir="auto">
+                                <TableCell dir="auto" className="font-medium">
                                     {t(criterion.name)}
                                 </TableCell>
-                                <TableCell className="text-end">
+                                <TableCell
+                                    label={t('Weight')}
+                                    className="text-end"
+                                >
                                     {criterion.weight}%
                                 </TableCell>
-                                <TableCell className="text-end">
+                                <TableCell
+                                    label={t('Average')}
+                                    className="text-end"
+                                >
                                     {criterion.average === null ? (
                                         t('Not scored')
                                     ) : (
@@ -77,14 +83,17 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                                         </bdi>
                                     )}
                                 </TableCell>
-                                <TableCell className="text-end font-medium">
+                                <TableCell
+                                    label={t('Contribution')}
+                                    className="text-end font-medium"
+                                >
                                     {criterion.contribution.toFixed(4)}
                                 </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
-                <Table>
+                <Table stacked>
                     <TableHeader>
                         <TableRow>
                             <TableHead>{t('Judge')}</TableHead>
@@ -101,10 +110,13 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                     <TableBody className="tabular-nums">
                         {ranking.judges.map((judge) => (
                             <TableRow key={judge.id}>
-                                <TableCell dir="auto">{judge.name}</TableCell>
+                                <TableCell dir="auto" className="font-medium">
+                                    {judge.name}
+                                </TableCell>
                                 {ranking.criteria.map((criterion) => (
                                     <TableCell
                                         key={criterion.id}
+                                        label={t(criterion.name)}
                                         className={cn(
                                             'text-center',
                                             criterion.high_variance &&
