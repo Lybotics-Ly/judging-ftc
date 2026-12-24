@@ -1,59 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FTC Judging
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Judging for FIRST Tech Challenge events. Judges score teams against weighted criteria, and admins compare the rankings, choose winners and finalize awards.
 
-## About Laravel
+Built with Laravel, Inertia, React, TypeScript and Tailwind CSS.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Setup
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```bash
+composer setup
+php artisan db:seed
+composer dev
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The seeder prints the demo accounts. It creates known passwords, so never run it in production. There, use `php artisan demo:add`, which adds the same demo events with a random password and prints it.
 
-## Learning Laravel
+Super admins can delete all events, teams, scores and other accounts under **Settings > Reset data**.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Roles
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Role        | Can do                                                                                                                |
+| ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| Judge       | Score the awards they are assigned to                                                                                 |
+| Admin       | Manage the events they are added to, and judge accounts. Rankings and winners also need "Can deliberate" on the event |
+| Super admin | Everything                                                                                                            |
 
-## Laravel Sponsors
+## Running an event
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+1. A super admin creates the event and adds its people.
+2. Add awards from templates, then assign judges to them.
+3. Set the event status to **Judging**. Judges can only score in this status.
+4. Compare rankings, choose winners, then lock and finalize each award.
 
-### Premium Partners
+## Exporting to FTC Live
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+On **All awards**, choose **Export for FTC Live** and import the file in FTC Live under Awards Manager > Import/Export. Awards are matched by code or name (`inspire`, `think`, `connect`, `innovate`, `control`, `design`, `reach`, `sustain`, `judges-choice`), using the award numbers and place limits in `app/Enums/FtcAwardType.php`. Check those against FTC Live each season, because it rejects the whole file if an award has too many places. The same limits decide which places can be awarded on **Rankings**.
 
-## Contributing
+Judges' Comments are written on **Rankings**, below the teams, and are part of the file.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Offline scoring
 
-## Code of Conduct
+Judges can keep scoring without internet:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Open **Score teams** once while online. It shows "This page also works offline" when it is ready.
+- Drafts and submissions are saved on the device, even if the page is closed, and sync when the internet is back.
+- Each score sheet syncs on its own. If the server refuses one, for example because the award was locked, the judge sees the reason and can try again or discard it.
+- Wait until judges have synced before you lock an award.
 
-## Security Vulnerabilities
+Offline scoring needs HTTPS and a production build (`npm run build`). It does not run under `npm run dev`. Rankings and admin pages need a connection.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Languages
 
-## License
+The app is in English and Arabic. It follows the browser language until someone picks one on the sign-in page, in the user menu or under Settings > Appearance. The choice is kept per device.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- The English text is the translation key: `t('Save team')` in React, `__('Team saved.')` in PHP. Both read `lang/ar.json`.
+- For counts use `tChoice` or `trans_choice`. Arabic needs six forms: zero, one, two, 3–10, 11–99 and the rest.
+- Validation messages and field names are in `lang/ar/validation.php`.
+- A test fails when a text has no Arabic translation.
+- The standard award templates are translated on screen. Names you type yourself are shown as typed.
+
+## Checks
+
+```bash
+php artisan test
+vendor/bin/pint --test
+vendor/bin/phpstan analyse
+npm run check
+npm run types:check
+```
+
+## Deployment
+
+Set `FORCE_HTTPS=true` when a proxy handles HTTPS. On the server, `deploy/deploy.sh` pulls the current branch, installs dependencies, builds, migrates and restores the previous build if a step fails.

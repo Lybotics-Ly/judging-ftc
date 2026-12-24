@@ -4,308 +4,194 @@ namespace App\Services;
 
 use App\Models\Award;
 use App\Models\Criterion;
+use App\Models\Score;
 use App\Models\Team;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type CriterionResult array{id: int, name: string, weight: float, max_score: int, average: float|null, contribution: float, high_variance: bool}
+ * @phpstan-type JudgeResult array{id: int, name: string, scores: array<int, int>}
+ * @phpstan-type Ranking array{team_id: int, team_number: int, team_name: string, is_rookie: bool, rank: int, is_tied: bool, weighted_score: float, completion: float, variance: string, criteria: list<CriterionResult>, judges: list<JudgeResult>}
+ * @phpstan-type Stats array{teams: int, judges: int, submitted: int, possible: int, completion: float}
+ * @phpstan-type Evaluation array{weights_total: float, weights_valid: bool, stats: Stats, rankings: list<Ranking>}
+ */
 class AhpCalculationService
 {
-    /**
-     * Calculate AHP-weighted scores for all teams in an award
-     */
-    public function calculateAwardScores(Award $award): Collection
-    {
-        $teams = $award->event->activeTeams()->get();
-        $criteria = $award->criteria()->where('is_active', true)->orderBy('display_order')->get();
+    private const float TIE_TOLERANCE = 0.0001;
 
-        if ($criteria->isEmpty()) {
-            return collect();
-        }
-
-        // Validate weights sum to 100%
-        $totalWeight = $criteria->sum('weight');
-        if (abs($totalWeight - 100.0) > 0.01) {
-            throw new \RuntimeException("Criteria weights must sum to 100%, got {$totalWeight}%");
-        }
-
-        $teamScores = [];
-
-        foreach ($teams as $team) {
-            $weightedScore = 0.0;
-            $criteriaScored = 0;
-
-            foreach ($criteria as $criterion) {
-                $avgScore = $this->getAverageScoreForTeamCriterion($team, $criterion);
-
-                if ($avgScore !== null) {
-                    // Normalize to 0-1 scale, then apply weight
-                    $normalizedScore = $avgScore / $criterion->max_score;
-                    $weightedScore += $normalizedScore * ($criterion->weight / 100);
-                    $criteriaScored++;
-                }
-            }
-
-            // Only include teams that have been scored on at least one criterion
-            if ($criteriaScored > 0) {
-                $teamScores[] = [
-                    'team_id' => $team->id,
-                    'team_number' => $team->team_number,
-                    'team_name' => $team->team_name,
-                    'team' => $team,
-                    'weighted_score' => $weightedScore,
-                    'criteria_scored' => $criteriaScored,
-                    'total_criteria' => $criteria->count(),
-                    'completion_percentage' => ($criteriaScored / $criteria->count()) * 100,
-                ];
-            }
-        }
-
-        // Sort by weighted score descending
-        return collect($teamScores)->sortByDesc('weighted_score')->values();
-    }
+    private const float HIGH_VARIANCE_SHARE = 0.2;
 
     /**
-     * Get average score across all judges for a team/criterion
+     * Rank an event's active teams on an award. Each judge average is normalised to the criterion maximum and
+     * multiplied by the criterion weight, so the final score is between 0 and 1.
+     *
+     * @return Evaluation
      */
-    protected function getAverageScoreForTeamCriterion(Team $team, Criterion $criterion): ?float
+    public function evaluate(Award $award): array
     {
-        $scores = DB::table('scores')
-            ->where('team_id', $team->id)
-            ->where('criterion_id', $criterion->id)
-            ->whereNotNull('submitted_at')
-            ->avg('score');
-
-        return $scores ? (float) $scores : null;
-    }
-
-    /**
-     * Calculate rankings with tie handling
-     */
-    public function calculateRankings(Award $award): Collection
-    {
-        $scores = $this->calculateAwardScores($award);
-
-        $rank = 1;
-        $previousScore = null;
-        $teamsAtRank = 0;
-
-        return $scores->map(function ($item) use (&$rank, &$previousScore, &$teamsAtRank) {
-            if ($previousScore !== null && abs($item['weighted_score'] - $previousScore) > 0.0001) {
-                $rank += $teamsAtRank;
-                $teamsAtRank = 0;
-            }
-
-            $teamsAtRank++;
-            $previousScore = $item['weighted_score'];
-
-            $item['rank'] = $rank;
-            $item['is_tied'] = false; // Will be set in post-processing if needed
-
-            return $item;
-        });
-    }
-
-    /**
-     * Suggest award assignments based on rankings and team count
-     */
-    public function suggestAwardAssignments(Award $award): Collection
-    {
-        $rankings = $this->calculateRankings($award);
-        $availableLevels = $award->getAvailableLevels();
-
-        $suggestions = [];
-
-        foreach ($availableLevels as $index => $level) {
-            $rank = $index + 1;
-            $teamsAtRank = $rankings->where('rank', $rank);
-
-            if ($teamsAtRank->isNotEmpty()) {
-                foreach ($teamsAtRank as $teamScore) {
-                    $suggestions[] = [
-                        'team_id' => $teamScore['team_id'],
-                        'team_number' => $teamScore['team_number'],
-                        'team_name' => $teamScore['team_name'],
-                        'team' => $teamScore['team'],
-                        'level' => $level,
-                        'rank' => $rank,
-                        'weighted_score' => $teamScore['weighted_score'],
-                        'calculated_score' => $teamScore['weighted_score'],
-                        'is_tied' => $teamsAtRank->count() > 1,
-                        'completion_percentage' => $teamScore['completion_percentage'],
-                    ];
-                }
-            }
-        }
-
-        return collect($suggestions);
-    }
-
-    /**
-     * Get detailed score breakdown for a specific team on an award
-     * Shows per-criterion scores and per-judge breakdown
-     */
-    public function getDetailedScoreBreakdown(Award $award, Team $team): array
-    {
-        $criteria = $award->criteria()->where('is_active', true)->orderBy('display_order')->get();
+        $criteria = $award->activeCriteria()->get();
+        $teams = $award->event?->activeTeams()->orderBy('team_number')->get() ?? new EloquentCollection;
         $judges = $award->judges()->get();
+        $scores = $award->scores()
+            ->whereNotNull('submitted_at')
+            ->whereIn('criterion_id', $criteria->modelKeys())
+            ->whereIn('team_id', $teams->modelKeys())
+            ->with('judge')
+            ->get();
 
-        $criteriaBreakdown = [];
-        $judgeScores = [];
-        $totalWeightedScore = 0.0;
+        $weightsTotal = round((float) $criteria->sum(fn (Criterion $criterion): float => (float) $criterion->weight), 2);
+        $weightsValid = abs($weightsTotal - 100) <= 0.01;
 
-        foreach ($criteria as $criterion) {
-            $scores = DB::table('scores')
-                ->where('criterion_id', $criterion->id)
-                ->where('team_id', $team->id)
-                ->whereNotNull('submitted_at')
-                ->get();
+        return [
+            'weights_total' => $weightsTotal,
+            'weights_valid' => $weightsValid,
+            'stats' => $this->stats($teams, $criteria, $judges, $scores),
+            'rankings' => $weightsValid ? $this->rank($teams, $criteria, $judges, $scores) : [],
+        ];
+    }
 
-            $avgScore = $scores->avg('score');
-            $normalizedScore = $avgScore !== null ? $avgScore / $criterion->max_score : null;
-            $contribution = $normalizedScore !== null ? $normalizedScore * ($criterion->weight / 100) : 0;
-            $totalWeightedScore += $contribution;
+    /**
+     * @param  EloquentCollection<int, Team>  $teams
+     * @param  EloquentCollection<int, Criterion>  $criteria
+     * @param  EloquentCollection<int, User>  $judges
+     * @param  EloquentCollection<int, Score>  $scores
+     * @return Stats
+     */
+    private function stats(EloquentCollection $teams, EloquentCollection $criteria, EloquentCollection $judges, EloquentCollection $scores): array
+    {
+        $possible = $teams->count() * $criteria->count() * $judges->count();
+        $submitted = $scores->whereIn('judge_id', $judges->modelKeys())->count();
 
-            $criteriaBreakdown[] = [
-                'criterion_id' => $criterion->id,
+        return [
+            'teams' => $teams->count(),
+            'judges' => $judges->count(),
+            'submitted' => $submitted,
+            'possible' => $possible,
+            'completion' => $possible > 0 ? round($submitted / $possible * 100, 1) : 0.0,
+        ];
+    }
+
+    /**
+     * @param  EloquentCollection<int, Team>  $teams
+     * @param  EloquentCollection<int, Criterion>  $criteria
+     * @param  EloquentCollection<int, User>  $judges
+     * @param  EloquentCollection<int, Score>  $scores
+     * @return list<Ranking>
+     */
+    private function rank(EloquentCollection $teams, EloquentCollection $criteria, EloquentCollection $judges, EloquentCollection $scores): array
+    {
+        $byTeam = $scores->groupBy('team_id');
+
+        $results = $teams
+            ->filter(fn (Team $team): bool => $byTeam->has($team->id))
+            ->map(fn (Team $team): array => $this->teamResult($team, $criteria, $judges, $byTeam->get($team->id) ?? new EloquentCollection))
+            ->sortByDesc('weighted_score')
+            ->values()
+            ->all();
+
+        $rankings = [];
+        $rank = 1;
+
+        foreach ($results as $index => $result) {
+            $tiedWithPrevious = $index > 0 && $this->isTie($results[$index - 1]['weighted_score'], $result['weighted_score']);
+            $tiedWithNext = isset($results[$index + 1]) && $this->isTie($result['weighted_score'], $results[$index + 1]['weighted_score']);
+            $rank = $tiedWithPrevious ? $rank : $index + 1;
+
+            $rankings[] = [...$result, 'rank' => $rank, 'is_tied' => $tiedWithPrevious || $tiedWithNext];
+        }
+
+        return $rankings;
+    }
+
+    /**
+     * @param  EloquentCollection<int, Criterion>  $criteria
+     * @param  EloquentCollection<int, User>  $judges
+     * @param  Collection<int, Score>  $scores
+     * @return array{team_id: int, team_number: int, team_name: string, is_rookie: bool, weighted_score: float, completion: float, variance: string, criteria: list<CriterionResult>, judges: list<JudgeResult>}
+     */
+    private function teamResult(Team $team, EloquentCollection $criteria, EloquentCollection $judges, Collection $scores): array
+    {
+        $byCriterion = $scores->groupBy('criterion_id');
+
+        $results = array_values($criteria->map(function (Criterion $criterion) use ($byCriterion): array {
+            $values = array_values(($byCriterion->get($criterion->id) ?? collect())->map(fn (Score $score): int => $score->score)->all());
+            $average = $values === [] ? null : array_sum($values) / count($values);
+
+            return [
+                'id' => $criterion->id,
                 'name' => $criterion->name,
-                'weight' => $criterion->weight,
+                'weight' => (float) $criterion->weight,
                 'max_score' => $criterion->max_score,
-                'average_score' => $avgScore !== null ? round($avgScore, 2) : null,
-                'contribution' => round($contribution, 2),
-                'scores_count' => $scores->count(),
+                'average' => $average,
+                'contribution' => $average === null ? 0.0 : $average / $criterion->max_score * (float) $criterion->weight / 100,
+                'high_variance' => $this->standardDeviation($values) > $criterion->max_score * self::HIGH_VARIANCE_SHARE,
             ];
-        }
+        })->all());
 
-        // Get per-judge scores for each criterion
-        foreach ($judges as $judge) {
-            $judgeScoreData = [
-                'judge_id' => $judge->id,
-                'judge_name' => $judge->name,
-                'criteria_scores' => [],
-            ];
-
-            foreach ($criteria as $criterion) {
-                $score = DB::table('scores')
-                    ->where('criterion_id', $criterion->id)
-                    ->where('team_id', $team->id)
-                    ->where('judge_id', $judge->id)
-                    ->whereNotNull('submitted_at')
-                    ->first();
-
-                $judgeScoreData['criteria_scores'][$criterion->id] = $score?->score;
-            }
-
-            $judgeScores[] = $judgeScoreData;
-        }
-
-        // Calculate variance for each criterion
-        $varianceData = [];
-        foreach ($criteria as $criterion) {
-            $scores = DB::table('scores')
-                ->where('criterion_id', $criterion->id)
-                ->where('team_id', $team->id)
-                ->whereNotNull('submitted_at')
-                ->pluck('score')
-                ->toArray();
-
-            if (count($scores) > 1) {
-                $mean = array_sum($scores) / count($scores);
-                $variance = array_sum(array_map(fn ($s) => pow($s - $mean, 2), $scores)) / count($scores);
-                $stdDev = sqrt($variance);
-                $varianceData[$criterion->id] = [
-                    'variance' => round($variance, 2),
-                    'std_dev' => round($stdDev, 2),
-                    'is_high' => $stdDev > ($criterion->max_score * 0.2), // High if stddev > 20% of max
-                ];
-            } else {
-                $varianceData[$criterion->id] = [
-                    'variance' => 0,
-                    'std_dev' => 0,
-                    'is_high' => false,
-                ];
-            }
-        }
+        $scored = count(array_filter($results, fn (array $result): bool => $result['average'] !== null));
+        $contested = count(array_filter($results, fn (array $result): bool => $result['high_variance']));
 
         return [
             'team_id' => $team->id,
             'team_number' => $team->team_number,
             'team_name' => $team->team_name,
-            'final_ahp_score' => round($totalWeightedScore, 2),
-            'criteria_breakdown' => $criteriaBreakdown,
-            'judge_scores' => $judgeScores,
-            'variance_data' => $varianceData,
-            'criteria' => $criteria->map(fn ($c) => [
-                'id' => $c->id,
-                'name' => $c->name,
-            ])->toArray(),
+            'is_rookie' => $team->is_rookie,
+            'weighted_score' => array_sum(array_column($results, 'contribution')),
+            'completion' => round($scored / count($results) * 100, 1),
+            'variance' => $this->varianceLevel($contested / count($results)),
+            'criteria' => $results,
+            'judges' => $this->judgeResults($judges, $scores),
         ];
     }
 
     /**
-     * Calculate overall variance indicator for a team
-     * Returns 'low', 'medium', or 'high'
+     * @param  EloquentCollection<int, User>  $judges
+     * @param  Collection<int, Score>  $scores
+     * @return list<JudgeResult>
      */
-    public function getVarianceLevel(Award $award, Team $team): string
+    private function judgeResults(EloquentCollection $judges, Collection $scores): array
     {
-        $criteria = $award->criteria()->where('is_active', true)->get();
-        $highVarianceCount = 0;
+        $byJudge = $scores->groupBy('judge_id');
+        $scoringJudges = $scores->map(fn (Score $score): ?User => $score->judge)->filter();
 
-        foreach ($criteria as $criterion) {
-            $scores = DB::table('scores')
-                ->where('criterion_id', $criterion->id)
-                ->where('team_id', $team->id)
-                ->whereNotNull('submitted_at')
-                ->pluck('score')
-                ->toArray();
-
-            if (count($scores) > 1) {
-                $mean = array_sum($scores) / count($scores);
-                $variance = array_sum(array_map(fn ($s) => pow($s - $mean, 2), $scores)) / count($scores);
-                $stdDev = sqrt($variance);
-
-                if ($stdDev > ($criterion->max_score * 0.2)) {
-                    $highVarianceCount++;
-                }
-            }
-        }
-
-        $totalCriteria = $criteria->count();
-        if ($totalCriteria === 0) {
-            return 'low';
-        }
-
-        $ratio = $highVarianceCount / $totalCriteria;
-
-        if ($ratio >= 0.5) {
-            return 'high';
-        } elseif ($ratio >= 0.25) {
-            return 'medium';
-        }
-
-        return 'low';
+        return array_values($judges->toBase()->merge($scoringJudges)
+            ->unique('id')
+            ->sortBy('name')
+            ->map(fn (User $judge): array => [
+                'id' => $judge->id,
+                'name' => $judge->name,
+                'scores' => ($byJudge->get($judge->id) ?? collect())
+                    ->mapWithKeys(fn (Score $score): array => [$score->criterion_id => $score->score])
+                    ->all(),
+            ])
+            ->all());
     }
 
-    /**
-     * Get scoring completion statistics for an award
-     */
-    public function getScoringStats(Award $award): array
+    /** @param list<int> $values */
+    private function standardDeviation(array $values): float
     {
-        $teams = $award->event->activeTeams()->count();
-        $criteria = $award->criteria()->where('is_active', true)->count();
-        $judges = $award->judges()->count();
+        if (count($values) < 2) {
+            return 0.0;
+        }
 
-        $totalPossibleScores = $teams * $criteria * $judges;
-        $submittedScores = $award->scores()->whereNotNull('submitted_at')->count();
+        $mean = array_sum($values) / count($values);
 
-        return [
-            'teams_count' => $teams,
-            'criteria_count' => $criteria,
-            'judges_count' => $judges,
-            'total_possible_scores' => $totalPossibleScores,
-            'submitted_scores' => $submittedScores,
-            'completion_percentage' => $totalPossibleScores > 0
-                ? ($submittedScores / $totalPossibleScores) * 100
-                : 0,
-        ];
+        return sqrt(array_sum(array_map(fn (int $value): float => ($value - $mean) ** 2, $values)) / count($values));
+    }
+
+    private function varianceLevel(float $contestedShare): string
+    {
+        return match (true) {
+            $contestedShare >= 0.5 => 'high',
+            $contestedShare >= 0.25 => 'medium',
+            default => 'low',
+        };
+    }
+
+    private function isTie(float $first, float $second): bool
+    {
+        return abs($first - $second) <= self::TIE_TOLERANCE;
     }
 }

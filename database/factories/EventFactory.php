@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\EventStatus;
+use App\Models\Event;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Event>
+ * @extends Factory<Event>
  */
 class EventFactory extends Factory
 {
@@ -17,13 +19,12 @@ class EventFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->words(3, true).' Championship',
+            'name' => fake()->city().' Championship',
             'code' => strtoupper(fake()->unique()->lexify('??????')),
             'description' => fake()->sentence(),
             'event_date' => fake()->dateTimeBetween('+1 week', '+3 months'),
-            'location' => fake()->city().', '.fake()->stateAbbr(),
-            'status' => 'planning',
-            'is_active' => true,
+            'location' => fake()->city(),
+            'status' => EventStatus::Planning,
         ];
     }
 }

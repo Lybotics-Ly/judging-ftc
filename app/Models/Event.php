@@ -2,37 +2,31 @@
 
 namespace App\Models;
 
+use App\Enums\EventStatus;
+use App\Enums\UserRole;
+use Carbon\CarbonImmutable;
+use Database\Factories\EventFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property CarbonImmutable $event_date
+ * @property EventStatus $status
+ */
+#[Fillable(['name', 'code', 'description', 'event_date', 'location', 'status', 'is_active', 'settings'])]
 class Event extends Model
 {
-    /** @use HasFactory<\Database\Factories\EventFactory> */
+    /** @use HasFactory<EventFactory> */
     use HasFactory, SoftDeletes;
 
-    protected $fillable = [
-        'name',
-        'code',
-        'description',
-        'event_date',
-        'location',
-        'status',
-        'is_active',
-        'settings',
-    ];
+    /** @var array<string, mixed> */
+    protected $attributes = ['status' => 'planning', 'is_active' => true];
 
-    protected function casts(): array
-    {
-        return [
-            'event_date' => 'date',
-            'is_active' => 'boolean',
-            'settings' => 'array',
-        ];
-    }
-
+    /** @return BelongsToMany<Team, $this> */
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class)
@@ -40,45 +34,48 @@ class Event extends Model
             ->withTimestamps();
     }
 
+    /** @return BelongsToMany<Team, $this> */
     public function activeTeams(): BelongsToMany
     {
         return $this->teams()->wherePivot('is_active', true);
     }
 
+    /** @return HasMany<Award, $this> */
     public function awards(): HasMany
     {
         return $this->hasMany(Award::class);
     }
 
+    /** @return BelongsToMany<User, $this, EventUser> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'event_user')
+            ->using(EventUser::class)
             ->withPivot(['can_score', 'can_deliberate'])
             ->withTimestamps();
     }
 
+    /** @return BelongsToMany<User, $this, EventUser> */
     public function judges(): BelongsToMany
     {
-        return $this->users()->wherePivot('can_score', true);
+        return $this->users()
+            ->wherePivot('can_score', true)
+            ->where('users.role', UserRole::Judge->value);
     }
 
-    public function administrators(): BelongsToMany
+    public function acceptsScores(): bool
     {
-        return $this->users()->wherePivot('can_deliberate', true);
+        return $this->is_active && $this->status === EventStatus::Judging;
     }
 
-    public function activeTeamsCount(): int
+    /** @return array<string, string> */
+    protected function casts(): array
     {
-        return $this->activeTeams()->count();
-    }
-
-    public function isInJudgingPhase(): bool
-    {
-        return $this->status === 'judging';
-    }
-
-    public function canEditScores(): bool
-    {
-        return in_array($this->status, ['judging', 'deliberation']);
+        return [
+            'event_date' => 'date',
+            'status' => EventStatus::class,
+            'is_active' => 'boolean',
+            'settings' => 'array',
+        ];
     }
 }

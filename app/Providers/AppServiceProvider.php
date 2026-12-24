@@ -2,12 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Award;
-use App\Models\Event;
-use App\Models\Team;
-use App\Policies\AwardPolicy;
-use App\Policies\EventPolicy;
-use App\Policies\TeamPolicy;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -32,16 +27,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
-        $this->registerPolicies();
+        $this->configureGates();
     }
 
-    protected function registerPolicies(): void
+    protected function configureGates(): void
     {
-        Gate::policy(Event::class, EventPolicy::class);
-        Gate::policy(Award::class, AwardPolicy::class);
-        Gate::policy(Team::class, TeamPolicy::class);
+        Gate::define('administer', fn (User $user): bool => $user->isAdmin());
+        Gate::define('reset-data', fn (User $user): bool => $user->isSuperAdmin());
+        Gate::define('judge', fn (User $user): bool => $user->isJudge());
     }
 
+    /**
+     * Configure default behaviors for production-ready applications.
+     */
     protected function configureDefaults(): void
     {
         if (config('app.force_https')) {
@@ -61,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
                 ->numbers()
                 ->symbols()
                 ->uncompromised()
-            : null
+            : null,
         );
     }
 }

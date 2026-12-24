@@ -11,19 +11,19 @@ enum UserRole: string
     public function label(): string
     {
         return match ($this) {
-            self::Judge => 'Judge',
-            self::Admin => 'Admin',
-            self::SuperAdmin => 'Super Admin',
+            self::Judge => __('Judge'),
+            self::Admin => __('Admin'),
+            self::SuperAdmin => __('Super admin'),
         };
     }
 
-    public function canAccessAdminPanel(): bool
+    /** @return list<self> */
+    public function assignableRoles(): array
     {
-        return in_array($this, [self::Admin, self::SuperAdmin]);
-    }
-
-    public function canManageEvents(): bool
-    {
-        return $this === self::SuperAdmin;
+        return match ($this) {
+            self::Judge => [],
+            self::Admin => [self::Judge],
+            self::SuperAdmin => self::cases(),
+        };
     }
 }
