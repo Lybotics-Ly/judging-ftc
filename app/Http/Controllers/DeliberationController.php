@@ -93,7 +93,7 @@ class DeliberationController extends Controller
             ]);
         });
 
-        $this->toast('Winner assigned.');
+        $this->toast(__('Winner assigned.'));
 
         return back();
     }
@@ -105,7 +105,7 @@ class DeliberationController extends Controller
             $award->awardAssignments()->where('level', (string) $level)->delete();
         });
 
-        $this->toast('Winner removed.');
+        $this->toast(__('Winner removed.'));
 
         return back();
     }
@@ -116,10 +116,10 @@ class DeliberationController extends Controller
         $data = $request->validate(['comment' => ['present', 'nullable', 'string', 'max:2000']]);
 
         if ($award->awardAssignments()->where('team_id', $team->id)->update(['comment' => $data['comment']]) === 0) {
-            throw ValidationException::withMessages(['comment' => 'This team is no longer a winner of this award. Refresh the page.']);
+            throw ValidationException::withMessages(['comment' => __('This team is no longer a winner of this award. Refresh the page.')]);
         }
 
-        $this->toast('Comment saved.');
+        $this->toast(__('Comment saved.'));
 
         return back();
     }
@@ -127,7 +127,7 @@ class DeliberationController extends Controller
     public function lock(Award $award): RedirectResponse
     {
         $award->update(['is_locked' => true]);
-        $this->toast('Award locked. Judges can no longer score it.');
+        $this->toast(__('Award locked. Judges can no longer score it.'));
 
         return back();
     }
@@ -135,11 +135,11 @@ class DeliberationController extends Controller
     public function unlock(Award $award): RedirectResponse
     {
         if ($award->is_finalized) {
-            throw ValidationException::withMessages(['award' => 'A finalized award cannot be unlocked.']);
+            throw ValidationException::withMessages(['award' => __('A finalized award cannot be unlocked.')]);
         }
 
         $award->update(['is_locked' => false]);
-        $this->toast('Award unlocked. Judges can score it again.');
+        $this->toast(__('Award unlocked. Judges can score it again.'));
 
         return back();
     }
@@ -147,7 +147,7 @@ class DeliberationController extends Controller
     public function finalize(Award $award): RedirectResponse
     {
         if (! $award->is_locked) {
-            throw ValidationException::withMessages(['award' => 'Lock the award before finalizing it.']);
+            throw ValidationException::withMessages(['award' => __('Lock the award before finalizing it.')]);
         }
 
         DB::transaction(function () use ($award): void {
@@ -155,7 +155,7 @@ class DeliberationController extends Controller
             $award->awardAssignments()->update(['is_finalized' => true]);
         });
 
-        $this->toast('Award finalized.');
+        $this->toast(__('Award finalized.'));
 
         return back();
     }
@@ -171,14 +171,14 @@ class DeliberationController extends Controller
             $ranking['team_name'],
             number_format($ranking['weighted_score'], 4),
             $ranking['completion'],
-            $ranking['variance'],
+            __($ranking['variance']),
             $this->levelLabel($award, $winners->get($ranking['team_id'])['level'] ?? null),
-            $ranking['is_rookie'] ? 'Yes' : 'No',
+            $ranking['is_rookie'] ? __('Yes') : __('No'),
         ], $this->ahp->evaluate($award)['rankings']);
 
         return Csv::download(
             "{$event->name} {$award->name} rankings",
-            ['Rank', 'Team number', 'Team name', 'AHP score', 'Completion %', 'Variance', 'Assignment', 'Rookie'],
+            array_map(__(...), ['Rank', 'Team number', 'Team name', 'AHP score', 'Completion %', 'Variance', 'Assignment', 'Rookie']),
             $rows,
         );
     }
@@ -190,9 +190,9 @@ class DeliberationController extends Controller
             $top = $award['top_teams'][0] ?? null;
 
             return [
-                $award['name'],
+                __($award['name']),
                 $award['code'],
-                $award['status'],
+                __($award['status']),
                 $award['stats']['judges'],
                 $award['stats']['completion'],
                 ...array_map(fn (int $level): string => $this->teamLabel($winners[$level] ?? null), [1, 2, 3]),
@@ -203,7 +203,7 @@ class DeliberationController extends Controller
 
         return Csv::download(
             "{$event->name} all awards",
-            ['Award', 'Code', 'Status', 'Judges', 'Completion %', '1st / winner', '2nd', '3rd', 'Top ranked team', 'Top score'],
+            array_map(__(...), ['Award', 'Code', 'Status', 'Judges', 'Completion %', '1st / winner', '2nd', '3rd', 'Top ranked team', 'Top score']),
             $rows,
         );
     }
@@ -232,7 +232,7 @@ class DeliberationController extends Controller
     private function lockOpen(Award $award): void
     {
         if (Award::query()->lockForUpdate()->findOrFail($award->id)->is_locked) {
-            throw ValidationException::withMessages(['award' => 'Unlock the award before changing its winners.']);
+            throw ValidationException::withMessages(['award' => __('Unlock the award before changing its winners.')]);
         }
     }
 
@@ -250,7 +250,7 @@ class DeliberationController extends Controller
 
         return array_map(fn (int $level): array => [
             'level' => $level,
-            'label' => $available[$level] ?? Award::PLACE_LABELS[$level] ?? "Place {$level}",
+            'label' => $this->placeName($available[$level] ?? null, $level),
             'is_available' => isset($available[$level]),
         ], $levels);
     }
@@ -309,9 +309,16 @@ class DeliberationController extends Controller
     {
         return match (true) {
             $level === null => '',
-            ! $award->is_ranked => 'Winner',
-            default => Award::PLACE_LABELS[$level] ?? "Place {$level}",
+            ! $award->is_ranked => __('Winner'),
+            default => $this->placeName(null, $level),
         };
+    }
+
+    private function placeName(?string $label, int $level): string
+    {
+        $label ??= Award::PLACE_LABELS[$level] ?? null;
+
+        return $label === null ? __('Place :level', ['level' => $level]) : __($label);
     }
 
     /** @param array<string, mixed>|null $team */

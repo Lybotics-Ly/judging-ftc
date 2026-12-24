@@ -9,6 +9,7 @@ use App\Models\AwardTemplate;
 use App\Models\Criterion;
 use App\Models\Event;
 use App\Models\User;
+use App\Support\Translations;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -41,7 +42,9 @@ class AwardController extends Controller
             ->when($status === 'open', fn (Builder $query) => $query->where('is_locked', false)->where('is_finalized', false))
             ->when($status === 'locked', fn (Builder $query) => $query->where('is_locked', true)->where('is_finalized', false))
             ->when($status === 'finalized', fn (Builder $query) => $query->where('is_finalized', true))
-            ->when($search !== '', fn (Builder $query) => $query->whereAny(['name', 'code'], 'like', "%{$search}%"));
+            ->when($search !== '', fn (Builder $query) => $query->where(
+                fn (Builder $match) => $match->whereAny(['name', 'code'], 'like', "%{$search}%")->orWhereIn('name', Translations::matching($search)),
+            ));
 
         $sorting = $this->sort($query, $request, ['name', 'created_at', 'criteria_count', 'judges_count'], 'created_at', 'desc');
 
@@ -81,7 +84,7 @@ class AwardController extends Controller
             ->findOrFail($data['award_template_id'])
             ->cloneForEvent($event, array_filter(['name' => $data['name'] ?? null])));
 
-        $this->toast('Award created. Assign its judges next.');
+        $this->toast(__('Award created. Assign its judges next.'));
 
         return to_route('awards.edit', $award);
     }
@@ -118,7 +121,7 @@ class AwardController extends Controller
         }
 
         $award->save();
-        $this->toast('Award saved.');
+        $this->toast(__('Award saved.'));
 
         return back();
     }
@@ -128,7 +131,7 @@ class AwardController extends Controller
         Gate::authorize('delete', $award);
 
         $award->delete();
-        $this->toast('Award deleted.');
+        $this->toast(__('Award deleted.'));
 
         return to_route('awards.index');
     }

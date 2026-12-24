@@ -36,7 +36,7 @@ class EventPersonController extends Controller
                 ->all(),
         );
 
-        $this->toast('People added to this event.');
+        $this->toast(__('People added to this event.'));
 
         return back();
     }
@@ -54,7 +54,7 @@ class EventPersonController extends Controller
         }
 
         $event->users()->updateExistingPivot($event->users()->findOrFail($person->id)->id, $data);
-        $this->toast("Access updated for {$person->name}.");
+        $this->toast(__('Access updated for :name.', ['name' => $person->name]));
 
         return back();
     }
@@ -64,7 +64,7 @@ class EventPersonController extends Controller
         Gate::authorize('update', $event);
 
         $eventService->removePerson($event, $person);
-        $this->toast("{$person->name} removed from this event.");
+        $this->toast(__(':name removed from this event.', ['name' => $person->name]));
 
         return back();
     }

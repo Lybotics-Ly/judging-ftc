@@ -59,7 +59,7 @@ export function TextField({
         <Field {...{ id, label, hint, error, className }}>
             <Input
                 id={id}
-                dir="auto"
+                dir={props.value ? 'auto' : undefined}
                 aria-invalid={error ? true : undefined}
                 onChange={(event) => onChange(event.target.value)}
                 {...props}
@@ -85,7 +85,7 @@ export function TextareaField({
         <Field {...{ id, label, hint, error, className }}>
             <Textarea
                 id={id}
-                dir="auto"
+                dir={props.value ? 'auto' : undefined}
                 aria-invalid={error ? true : undefined}
                 onChange={(event) => onChange(event.target.value)}
                 {...props}

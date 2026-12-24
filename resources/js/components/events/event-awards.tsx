@@ -17,6 +17,7 @@ import { edit } from '@/routes/awards';
 import { initializeAwards } from '@/routes/events';
 import { edit as editAssignments } from '@/routes/events/assignments';
 import type { AwardStatus } from '@/types';
+import { formatList, t, tChoice } from '@/lib/i18n';
 
 export type EventAward = {
     id: number;
@@ -43,8 +44,10 @@ export function EventAwards({
 }) {
     return (
         <FormSection
-            title="Awards"
-            description="Awards are copied from templates with their judging criteria."
+            title={t('Awards')}
+            description={t(
+                'Awards are copied from templates with their judging criteria.',
+            )}
         >
             <ul className="divide-y">
                 {awards.map((award) => (
@@ -57,15 +60,23 @@ export function EventAwards({
                                 href={edit(award.id)}
                                 className="font-medium hover:underline"
                             >
-                                <bdi>{award.name}</bdi>
+                                <bdi>{t(award.name)}</bdi>
                             </Link>
                             <div className="text-muted-foreground">
-                                {award.criteria_count} criteria,{' '}
-                                {award.judges_count} judges
+                                {formatList([
+                                    tChoice(
+                                        ':count criterion|:count criteria',
+                                        award.criteria_count,
+                                    ),
+                                    tChoice(
+                                        ':count judge|:count judges',
+                                        award.judges_count,
+                                    ),
+                                ])}
                             </div>
                         </div>
                         <ToneBadge tone={awardStatusTone[award.status]}>
-                            {award.status}
+                            {t(award.status)}
                         </ToneBadge>
                     </li>
                 ))}
@@ -74,7 +85,7 @@ export function EventAwards({
                 {awards.length > 0 && (
                     <Button variant="outline" asChild>
                         <Link href={editAssignments(eventId)}>
-                            Assign judges to awards
+                            {t('Assign judges to awards')}
                         </Link>
                     </Button>
                 )}
@@ -111,21 +122,25 @@ function AddAwardsDialog({
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button>Add awards from templates</Button>
+                <Button>{t('Add awards from templates')}</Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Add awards from templates</DialogTitle>
+                    <DialogTitle>{t('Add awards from templates')}</DialogTitle>
                     <DialogDescription>
-                        Templates this event already uses are not listed.
+                        {t('Templates this event already uses are not listed.')}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                     {templates.map((template) => (
                         <CheckboxField
                             key={template.id}
-                            label={template.name}
-                            hint={template.description ?? undefined}
+                            label={t(template.name)}
+                            hint={
+                                template.description
+                                    ? t(template.description)
+                                    : undefined
+                            }
                             checked={!excluded.includes(template.id)}
                             onChange={(checked) =>
                                 setExcluded((current) =>
@@ -141,7 +156,10 @@ function AddAwardsDialog({
                 </div>
                 <DialogFooter>
                     <Button disabled={selected.length === 0} onClick={add}>
-                        Add {selected.length} awards
+                        {tChoice(
+                            'Add :count award|Add :count awards',
+                            selected.length,
+                        )}
                     </Button>
                 </DialogFooter>
             </DialogContent>

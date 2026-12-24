@@ -53,7 +53,7 @@ class UserController extends Controller
     public function store(UserRequest $request): RedirectResponse
     {
         User::query()->create($request->attributesToSave());
-        $this->toast('User created.');
+        $this->toast(__('User created.'));
 
         return to_route('users.index');
     }
@@ -77,7 +77,7 @@ class UserController extends Controller
         Gate::authorize('update', $person);
 
         $person->update($request->attributesToSave());
-        $this->toast('User saved.');
+        $this->toast(__('User saved.'));
 
         return to_route('users.index');
     }
@@ -87,7 +87,7 @@ class UserController extends Controller
         Gate::authorize('delete', $person);
 
         $person->delete();
-        $this->toast('User deleted.');
+        $this->toast(__('User deleted.'));
 
         return to_route('users.index');
     }
@@ -107,7 +107,7 @@ class UserController extends Controller
             ->get();
 
         $added = $eventService->assignJudgesToAllAwards($events, $data['user_ids']);
-        $this->toast("Added {$added} new award assignment(s) across {$events->count()} event(s).");
+        $this->toast(trans_choice('Added :count new award assignment.|Added :count new award assignments.', $added));
 
         return back();
     }

@@ -69,6 +69,13 @@ export async function saveOfflinePage(): Promise<boolean> {
     }
 }
 
+export async function hasOfflinePage(): Promise<boolean> {
+    return (
+        canWorkOffline() &&
+        (await caches.match(index.url(), { cacheName: PAGES })) !== undefined
+    );
+}
+
 export async function forgetOfflinePage(): Promise<void> {
     if (canWorkOffline()) {
         await caches.delete(PAGES);

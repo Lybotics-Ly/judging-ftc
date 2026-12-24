@@ -42,7 +42,7 @@ class EventController extends Controller
         return Inertia::render('events/index', [
             'events' => $query->paginate(self::PER_PAGE)->withQueryString()->through(fn (Event $event): array => [
                 ...$event->only(['id', 'name', 'code', 'description', 'location', 'status', 'is_active', 'teams_count', 'awards_count', 'judges_count']),
-                'date' => $event->event_date->format('j M Y'),
+                'date' => $event->event_date->translatedFormat('j M Y'),
                 'status_label' => $event->status->label(),
                 'is_trashed' => $event->trashed(),
             ]),
@@ -64,7 +64,7 @@ class EventController extends Controller
         Gate::authorize('create', Event::class);
 
         $event = Event::query()->create($request->validated());
-        $this->toast('Event created. Add its awards and judges next.');
+        $this->toast(__('Event created. Add its awards and judges next.'));
 
         return to_route('events.edit', $event);
     }
@@ -109,7 +109,7 @@ class EventController extends Controller
         Gate::authorize('update', $event);
 
         $event->update($request->validated());
-        $this->toast('Event saved.');
+        $this->toast(__('Event saved.'));
 
         return back();
     }
@@ -119,7 +119,7 @@ class EventController extends Controller
         Gate::authorize('delete', $event);
 
         $event->delete();
-        $this->toast('Event moved to deleted events.');
+        $this->toast(__('Event moved to deleted events.'));
 
         return to_route('events.index');
     }
@@ -129,7 +129,7 @@ class EventController extends Controller
         Gate::authorize('restore', $event);
 
         $event->restore();
-        $this->toast('Event restored.');
+        $this->toast(__('Event restored.'));
 
         return back();
     }
@@ -140,7 +140,7 @@ class EventController extends Controller
         abort_unless($event->trashed(), 409);
 
         $event->forceDelete();
-        $this->toast('Event permanently deleted.');
+        $this->toast(__('Event permanently deleted.'));
 
         return back();
     }
@@ -156,7 +156,7 @@ class EventController extends Controller
         ]);
 
         $count = $this->eventService->initializeEvent($event, $data['template_ids']);
-        $this->toast("Added {$count} award(s) to this event.");
+        $this->toast(trans_choice('Added :count award to this event.|Added :count awards to this event.', $count));
 
         return back();
     }

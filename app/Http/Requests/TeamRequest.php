@@ -32,7 +32,7 @@ class TeamRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['event_ids.required' => 'Select at least one event.'];
+        return ['event_ids.required' => __('Select at least one event.')];
     }
 
     /** @return list<int> */

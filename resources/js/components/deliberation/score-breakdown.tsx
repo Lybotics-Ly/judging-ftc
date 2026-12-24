@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { Ranking } from '@/types';
+import { t } from '@/lib/i18n';
 
 export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
     const hasHighVariance = ranking.criteria.some(
@@ -28,7 +29,7 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
         <Dialog>
             <DialogTrigger asChild>
                 <Button size="sm" variant="ghost">
-                    Details
+                    {t('Details')}
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
@@ -37,19 +38,23 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                         #{ranking.team_number} <bdi>{ranking.team_name}</bdi>
                     </DialogTitle>
                     <DialogDescription>
-                        Final score {ranking.weighted_score.toFixed(4)} out of 1
+                        {t('Final score :score out of 1', {
+                            score: ranking.weighted_score.toFixed(4),
+                        })}
                     </DialogDescription>
                 </DialogHeader>
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Criterion</TableHead>
-                            <TableHead className="text-right">Weight</TableHead>
-                            <TableHead className="text-right">
-                                Average
+                            <TableHead>{t('Criterion')}</TableHead>
+                            <TableHead className="text-end">
+                                {t('Weight')}
                             </TableHead>
-                            <TableHead className="text-right">
-                                Contribution
+                            <TableHead className="text-end">
+                                {t('Average')}
+                            </TableHead>
+                            <TableHead className="text-end">
+                                {t('Contribution')}
                             </TableHead>
                         </TableRow>
                     </TableHeader>
@@ -57,17 +62,22 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                         {ranking.criteria.map((criterion) => (
                             <TableRow key={criterion.id}>
                                 <TableCell dir="auto">
-                                    {criterion.name}
+                                    {t(criterion.name)}
                                 </TableCell>
-                                <TableCell className="text-right">
+                                <TableCell className="text-end">
                                     {criterion.weight}%
                                 </TableCell>
-                                <TableCell className="text-right">
-                                    {criterion.average === null
-                                        ? 'Not scored'
-                                        : `${criterion.average.toFixed(2)} / ${criterion.max_score}`}
+                                <TableCell className="text-end">
+                                    {criterion.average === null ? (
+                                        t('Not scored')
+                                    ) : (
+                                        <bdi dir="ltr">
+                                            {criterion.average.toFixed(2)} /{' '}
+                                            {criterion.max_score}
+                                        </bdi>
+                                    )}
                                 </TableCell>
-                                <TableCell className="text-right font-medium">
+                                <TableCell className="text-end font-medium">
                                     {criterion.contribution.toFixed(4)}
                                 </TableCell>
                             </TableRow>
@@ -77,13 +87,13 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Judge</TableHead>
+                            <TableHead>{t('Judge')}</TableHead>
                             {ranking.criteria.map((criterion) => (
                                 <TableHead
                                     key={criterion.id}
                                     className="py-2 text-center text-xs whitespace-normal"
                                 >
-                                    {criterion.name}
+                                    {t(criterion.name)}
                                 </TableHead>
                             ))}
                         </TableRow>
@@ -111,8 +121,9 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                 {hasHighVariance && (
                     <p className="flex items-start gap-2 text-sm text-red-700 dark:text-red-300">
                         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-                        Judges disagree on the highlighted criteria by more than
-                        20% of the maximum score. Review them before deciding.
+                        {t(
+                            'Judges disagree on the highlighted criteria by more than 20% of the maximum score. Review them before deciding.',
+                        )}
                     </p>
                 )}
             </DialogContent>

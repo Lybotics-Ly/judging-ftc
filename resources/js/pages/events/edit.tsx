@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { overview } from '@/routes/deliberation';
 import { destroy, index, store, update } from '@/routes/events';
 import type { Option } from '@/types';
+import { t, tChoice } from '@/lib/i18n';
 
 type EditableEvent = {
     id: number;
@@ -54,8 +55,10 @@ export default function EditEvent({
     return (
         <Page
             narrow
-            title={event?.name ?? 'New event'}
-            description={event && `${event.teams_count} teams`}
+            title={event?.name ?? t('New event')}
+            description={
+                event && tChoice(':count team|:count teams', event.teams_count)
+            }
             actions={
                 event && (
                     <>
@@ -66,7 +69,7 @@ export default function EditEvent({
                                         query: { event: event.id },
                                     })}
                                 >
-                                    Awards overview
+                                    {t('Awards overview')}
                                 </Link>
                             </Button>
                         )}
@@ -75,12 +78,14 @@ export default function EditEvent({
                                 destructive
                                 trigger={
                                     <Button variant="destructive">
-                                        Delete
+                                        {t('Delete')}
                                     </Button>
                                 }
-                                title={`Delete ${event.name}?`}
-                                description="It is hidden from everyone. You can restore it from the deleted events list."
-                                confirmLabel="Delete event"
+                                title={t('Delete :name?', { name: event.name })}
+                                description={t(
+                                    'It is hidden from everyone. You can restore it from the deleted events list.',
+                                )}
+                                confirmLabel={t('Delete event')}
                                 onConfirm={() =>
                                     router.delete(destroy(event.id))
                                 }
@@ -130,25 +135,25 @@ function EventForm({ event, statuses }: Pick<Props, 'event' | 'statuses'>) {
                 });
             }}
         >
-            <FormSection title="Event details">
+            <FormSection title={t('Event details')}>
                 <div className="grid gap-4 md:grid-cols-2">
                     <TextField
-                        label="Name"
+                        label={t('Name')}
                         required
                         value={data.name}
                         error={errors.name}
                         onChange={(value) => setData('name', value)}
                     />
                     <TextField
-                        label="Code"
+                        label={t('Code')}
                         required
-                        hint="Unique, for example TRIPOLI-2026"
+                        hint={t('Unique, for example TRIPOLI-2026')}
                         value={data.code}
                         error={errors.code}
                         onChange={(value) => setData('code', value)}
                     />
                     <TextField
-                        label="Date"
+                        label={t('Date')}
                         type="date"
                         required
                         value={data.event_date}
@@ -156,14 +161,14 @@ function EventForm({ event, statuses }: Pick<Props, 'event' | 'statuses'>) {
                         onChange={(value) => setData('event_date', value)}
                     />
                     <TextField
-                        label="Location"
+                        label={t('Location')}
                         value={data.location}
                         error={errors.location}
                         onChange={(value) => setData('location', value)}
                     />
                     <SelectField
-                        label="Status"
-                        hint="Judges can only score during Judging."
+                        label={t('Status')}
+                        hint={t('Judges can only score during Judging.')}
                         value={data.status}
                         options={statuses}
                         error={errors.status}
@@ -171,22 +176,22 @@ function EventForm({ event, statuses }: Pick<Props, 'event' | 'statuses'>) {
                     />
                     <CheckboxField
                         className="self-center"
-                        label="Active"
-                        hint="Inactive events are hidden from judges."
+                        label={t('Active')}
+                        hint={t('Inactive events are hidden from judges.')}
                         checked={data.is_active}
                         error={errors.is_active}
                         onChange={(value) => setData('is_active', value)}
                     />
                     <TextareaField
                         className="md:col-span-2"
-                        label="Description"
+                        label={t('Description')}
                         value={data.description}
                         error={errors.description}
                         onChange={(value) => setData('description', value)}
                     />
                 </div>
                 <Button disabled={processing}>
-                    {event ? 'Save event' : 'Create event'}
+                    {event ? t('Save event') : t('Create event')}
                 </Button>
             </FormSection>
         </form>
@@ -194,5 +199,5 @@ function EventForm({ event, statuses }: Pick<Props, 'event' | 'statuses'>) {
 }
 
 EditEvent.layout = {
-    breadcrumbs: [{ title: 'Events', href: index() }],
+    breadcrumbs: [{ title: t('Events'), href: index() }],
 };

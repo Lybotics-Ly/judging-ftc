@@ -17,36 +17,41 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { destroy, edit } from '@/routes/data';
+import { t } from '@/lib/i18n';
 
 type Counts = { events: number; teams: number; accounts: number };
 
 export default function Data({ counts }: { counts: Counts }) {
     return (
         <>
-            <Head title="Reset data" />
+            <Head title={t('Reset data')} />
 
-            <h1 className="sr-only">Reset data</h1>
+            <h1 className="sr-only">{t('Reset data')}</h1>
 
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Reset data"
-                    description="Start again with an empty app"
+                    title={t('Reset data')}
+                    description={t('Start again with an empty app')}
                 />
                 <dl className="grid grid-cols-3 gap-4">
-                    <Count label="Events" value={counts.events} />
-                    <Count label="Teams" value={counts.teams} />
-                    <Count label="Judges and admins" value={counts.accounts} />
+                    <Count label={t('Events')} value={counts.events} />
+                    <Count label={t('Teams')} value={counts.teams} />
+                    <Count
+                        label={t('Judges and admins')}
+                        value={counts.accounts}
+                    />
                 </dl>
                 <div className="space-y-2 text-sm">
                     <p>
-                        <strong className="font-medium">Deleted:</strong> all
-                        events, teams, awards, scores, winners and comments, and
-                        every judge and admin account.
+                        <strong className="font-medium">{t('Deleted:')}</strong>{' '}
+                        {t(
+                            'all events, teams, awards, scores, winners and comments, and every judge and admin account.',
+                        )}
                     </p>
                     <p>
-                        <strong className="font-medium">Kept:</strong> super
-                        admin accounts and award templates.
+                        <strong className="font-medium">{t('Kept:')}</strong>{' '}
+                        {t('super admin accounts and award templates.')}
                     </p>
                 </div>
                 <ResetDialog />
@@ -70,14 +75,15 @@ function ResetDialog() {
     return (
         <Dialog onOpenChange={() => setConfirmation('')}>
             <DialogTrigger asChild>
-                <Button variant="destructive">Reset everything</Button>
+                <Button variant="destructive">{t('Reset everything')}</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Reset everything?</DialogTitle>
+                    <DialogTitle>{t('Reset everything?')}</DialogTitle>
                     <DialogDescription>
-                        This cannot be undone. Scores that judges have not
-                        synced yet are lost too.
+                        {t(
+                            'This cannot be undone. Scores that judges have not synced yet are lost too.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <Form
@@ -89,7 +95,7 @@ function ResetDialog() {
                         <>
                             <div className="grid gap-2">
                                 <Label htmlFor="confirmation">
-                                    Type RESET to confirm
+                                    {t('Type RESET to confirm')}
                                 </Label>
                                 <Input
                                     id="confirmation"
@@ -103,7 +109,9 @@ function ResetDialog() {
                                 <InputError message={errors.confirmation} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Your password</Label>
+                                <Label htmlFor="password">
+                                    {t('Your password')}
+                                </Label>
                                 <PasswordInput
                                     id="password"
                                     name="password"
@@ -115,7 +123,7 @@ function ResetDialog() {
                             <DialogFooter>
                                 <DialogClose asChild>
                                     <Button type="button" variant="outline">
-                                        Cancel
+                                        {t('Cancel')}
                                     </Button>
                                 </DialogClose>
                                 <Button
@@ -124,7 +132,7 @@ function ResetDialog() {
                                         confirmation !== 'RESET' || processing
                                     }
                                 >
-                                    Reset everything
+                                    {t('Reset everything')}
                                 </Button>
                             </DialogFooter>
                         </>
@@ -136,5 +144,5 @@ function ResetDialog() {
 }
 
 Data.layout = {
-    breadcrumbs: [{ title: 'Reset data', href: edit() }],
+    breadcrumbs: [{ title: t('Reset data'), href: edit() }],
 };

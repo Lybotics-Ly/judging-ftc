@@ -48,6 +48,16 @@ Judges can keep scoring without internet:
 
 Offline scoring needs HTTPS and a production build (`npm run build`). It does not run under `npm run dev`. Rankings and admin pages need a connection.
 
+## Languages
+
+The app is in English and Arabic. It follows the browser language until someone picks one on the sign-in page, in the user menu or under Settings > Appearance. The choice is kept per device.
+
+- The English text is the translation key: `t('Save team')` in React, `__('Team saved.')` in PHP. Both read `lang/ar.json`.
+- For counts use `tChoice` or `trans_choice`. Arabic needs six forms: zero, one, two, 3–10, 11–99 and the rest.
+- Validation messages and field names are in `lang/ar/validation.php`.
+- A test fails when a text has no Arabic translation.
+- The standard award templates are translated on screen. Names you type yourself are shown as typed.
+
 ## Checks
 
 ```bash

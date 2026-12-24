@@ -23,6 +23,6 @@ class AwardRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['is_finalized.declined' => 'Lock the award before finalizing it.'];
+        return ['is_finalized.declined' => __('Lock the award before finalizing it.')];
     }
 }

@@ -8,6 +8,7 @@ use App\Models\AwardTemplate;
 use App\Models\CriterionTemplate;
 use App\Models\User;
 use App\Services\AwardTemplateService;
+use App\Support\Translations;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +28,9 @@ class AwardTemplateController extends Controller
 
         $query = AwardTemplate::query()
             ->withCount(['criteriaTemplates', 'awards'])
-            ->when($search !== '', fn (Builder $query) => $query->whereAny(['name', 'code'], 'like', "%{$search}%"));
+            ->when($search !== '', fn (Builder $query) => $query->where(
+                fn (Builder $match) => $match->whereAny(['name', 'code'], 'like', "%{$search}%")->orWhereIn('name', Translations::matching($search)),
+            ));
 
         $sorting = $this->sort($query, $request, ['name', 'code', 'display_order'], 'display_order');
 
@@ -47,7 +50,7 @@ class AwardTemplateController extends Controller
     public function store(AwardTemplateRequest $request): RedirectResponse
     {
         $this->templates->create($request->attributesToSave(), $request->criteria());
-        $this->toast('Template created.');
+        $this->toast(__('Template created.'));
 
         return to_route('award-templates.index');
     }
@@ -71,9 +74,9 @@ class AwardTemplateController extends Controller
         $result = $this->templates->update($awardTemplate, $request->attributesToSave(), $request->criteria(), $user, $request->boolean('confirm_reset'));
 
         $this->toast(match (true) {
-            $result['reset'] => "Template saved. {$result['synced']} award(s) updated and their scores reset.",
-            $result['synced'] > 0 => "Template saved and {$result['synced']} award(s) updated. No scores were changed.",
-            default => 'Template saved.',
+            $result['reset'] => trans_choice('Template saved. :count award updated and its scores reset.|Template saved. :count awards updated and their scores reset.', $result['synced']),
+            $result['synced'] > 0 => trans_choice('Template saved and :count award updated. No scores were changed.|Template saved and :count awards updated. No scores were changed.', $result['synced']),
+            default => __('Template saved.'),
         }, $result['reset'] ? 'warning' : 'success');
 
         return to_route('award-templates.edit', $awardTemplate);
@@ -82,7 +85,7 @@ class AwardTemplateController extends Controller
     public function destroy(AwardTemplate $awardTemplate): RedirectResponse
     {
         $awardTemplate->delete();
-        $this->toast('Template deleted. Awards already created from it are kept.');
+        $this->toast(__('Template deleted. Awards already created from it are kept.'));
 
         return to_route('award-templates.index');
     }

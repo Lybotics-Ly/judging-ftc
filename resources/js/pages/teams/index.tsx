@@ -15,6 +15,7 @@ import {
 import { useFilters } from '@/hooks/use-filters';
 import { create, edit, index } from '@/routes/teams';
 import type { NamedOption, Paginated, Sorting } from '@/types';
+import { t } from '@/lib/i18n';
 
 type TeamRow = {
     id: number;
@@ -43,25 +44,25 @@ export default function Teams({
 
     return (
         <Page
-            title="Teams"
+            title={t('Teams')}
             actions={
                 <Button asChild>
-                    <Link href={create()}>New team</Link>
+                    <Link href={create()}>{t('New team')}</Link>
                 </Button>
             }
         >
             <div className="flex flex-wrap gap-4">
                 <SearchBox
                     value={filters.search}
-                    placeholder="Search by number, name, school or city"
+                    placeholder={t('Search by number, name, school or city')}
                     onSearch={(search) => apply({ search })}
                 />
                 <div className="w-56">
                     <FilterSelect
-                        label="Event"
+                        label={t('Event')}
                         value={String(filters.event ?? 'all')}
                         options={[
-                            { value: 'all', label: 'All events' },
+                            { value: 'all', label: t('All events') },
                             ...events.map(({ id, name }) => ({
                                 value: String(id),
                                 label: name,
@@ -72,19 +73,19 @@ export default function Teams({
                 </div>
                 <div className="w-40">
                     <FilterSelect
-                        label="Experience"
+                        label={t('Experience')}
                         value={filters.experience ?? 'all'}
                         options={[
-                            { value: 'all', label: 'All teams' },
-                            { value: 'rookie', label: 'Rookie' },
-                            { value: 'veteran', label: 'Veteran' },
+                            { value: 'all', label: t('All teams') },
+                            { value: 'rookie', label: t('Rookie') },
+                            { value: 'veteran', label: t('Veteran') },
                         ]}
                         onChange={(experience) => apply({ experience })}
                     />
                 </div>
             </div>
             {teams.total === 0 ? (
-                <EmptyState title="No teams found" />
+                <EmptyState title={t('No teams found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
                     <Table>
@@ -95,23 +96,23 @@ export default function Teams({
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Number
+                                    {t('Number')}
                                 </SortableHead>
                                 <SortableHead
                                     column="team_name"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Team
+                                    {t('Team')}
                                 </SortableHead>
                                 <SortableHead
                                     column="city"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Location
+                                    {t('Location')}
                                 </SortableHead>
-                                <TableHead>Events</TableHead>
+                                <TableHead>{t('Events')}</TableHead>
                                 <TableHead />
                             </TableRow>
                         </TableHeader>
@@ -128,9 +129,9 @@ export default function Teams({
                                         {team.is_rookie && (
                                             <ToneBadge
                                                 tone="info"
-                                                className="ml-2"
+                                                className="ms-2"
                                             >
-                                                Rookie
+                                                {t('Rookie')}
                                             </ToneBadge>
                                         )}
                                         <div
@@ -150,14 +151,14 @@ export default function Teams({
                                             </ToneBadge>
                                         ))}
                                     </TableCell>
-                                    <TableCell className="text-right">
+                                    <TableCell className="text-end">
                                         <Button
                                             variant="outline"
                                             size="sm"
                                             asChild
                                         >
                                             <Link href={edit(team.id)}>
-                                                Edit
+                                                {t('Edit')}
                                             </Link>
                                         </Button>
                                     </TableCell>
@@ -173,5 +174,5 @@ export default function Teams({
 }
 
 Teams.layout = {
-    breadcrumbs: [{ title: 'Teams', href: index() }],
+    breadcrumbs: [{ title: t('Teams'), href: index() }],
 };

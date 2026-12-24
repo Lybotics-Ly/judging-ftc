@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TableHead } from '@/components/ui/table';
 import type { Paginated, Sorting } from '@/types';
+import { t } from '@/lib/i18n';
 
 export function SearchBox({
     value,
@@ -43,7 +44,7 @@ export function SearchBox({
             />
             <Button type="submit" variant="outline" size="icon">
                 <Search />
-                <span className="sr-only">Search</span>
+                <span className="sr-only">{t('Search')}</span>
             </Button>
         </form>
     );
@@ -100,24 +101,28 @@ export function PaginationLinks({ page }: { page: Paginated<unknown> }) {
 
     return (
         <nav
-            aria-label="Pages"
+            aria-label={t('Pages')}
             className="flex items-center justify-between gap-4 text-sm text-muted-foreground"
         >
             <span className="tabular-nums">
-                {page.from}–{page.to} of {page.total}
+                {t(':from–:to of :total', {
+                    from: page.from ?? 0,
+                    to: page.to ?? 0,
+                    total: page.total,
+                })}
             </span>
             <div className="flex gap-2">
                 {page.prev_page_url && (
                     <Button variant="outline" asChild>
                         <Link href={page.prev_page_url} preserveScroll>
-                            Previous
+                            {t('Previous')}
                         </Link>
                     </Button>
                 )}
                 {page.next_page_url && (
                     <Button variant="outline" asChild>
                         <Link href={page.next_page_url} preserveScroll>
-                            Next
+                            {t('Next')}
                         </Link>
                     </Button>
                 )}

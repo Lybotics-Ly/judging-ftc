@@ -3,6 +3,7 @@ import { TextareaField, TextField } from '@/components/fields';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 export type CriterionDraft = {
     key: string;
@@ -65,17 +66,17 @@ export function CriteriaEditor({
                     className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_7rem_7rem_auto]"
                 >
                     <legend className="sr-only">
-                        Criterion {position + 1}
+                        {t('Criterion :number', { number: position + 1 })}
                     </legend>
                     <TextField
-                        label="Criterion"
+                        label={t('Criterion')}
                         required
                         value={row.name}
                         error={errors[`criteria.${position}.name`]}
                         onChange={(name) => change(position, { name })}
                     />
                     <TextField
-                        label="Weight %"
+                        label={t('Weight %')}
                         type="number"
                         required
                         min={0.01}
@@ -86,7 +87,7 @@ export function CriteriaEditor({
                         onChange={(weight) => change(position, { weight })}
                     />
                     <TextField
-                        label="Max score"
+                        label={t('Max score')}
                         type="number"
                         required
                         min={1}
@@ -102,7 +103,7 @@ export function CriteriaEditor({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label="Move up"
+                            aria-label={t('Move up')}
                             disabled={position === 0}
                             onClick={() => swap(position, position - 1)}
                         >
@@ -112,7 +113,7 @@ export function CriteriaEditor({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label="Move down"
+                            aria-label={t('Move down')}
                             disabled={position === criteria.length - 1}
                             onClick={() => swap(position, position + 1)}
                         >
@@ -122,7 +123,7 @@ export function CriteriaEditor({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label="Remove criterion"
+                            aria-label={t('Remove criterion')}
                             disabled={criteria.length === 1}
                             onClick={() =>
                                 onChange(
@@ -137,7 +138,7 @@ export function CriteriaEditor({
                     </div>
                     <TextareaField
                         className="md:col-span-4"
-                        label="Description"
+                        label={t('Description')}
                         value={row.description}
                         error={errors[`criteria.${position}.description`]}
                         onChange={(description) =>
@@ -152,7 +153,7 @@ export function CriteriaEditor({
                     variant="outline"
                     onClick={() => onChange([...criteria, emptyCriterion()])}
                 >
-                    Add criterion
+                    {t('Add criterion')}
                 </Button>
                 <p
                     className={cn(
@@ -160,7 +161,9 @@ export function CriteriaEditor({
                         total !== 100 && 'text-red-600 dark:text-red-400',
                     )}
                 >
-                    Total weight: {total}%{total !== 100 && ' (must be 100%)'}
+                    {total === 100
+                        ? t('Total weight: :total%', { total })
+                        : t('Total weight: :total% (must be 100%)', { total })}
                 </p>
             </div>
             <InputError message={errors.criteria} />

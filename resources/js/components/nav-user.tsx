@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/sidebar';
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
+import { direction } from '@/lib/i18n';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export function NavUser() {
@@ -35,7 +36,7 @@ export function NavUser() {
                             data-test="sidebar-menu-button"
                         >
                             <UserInfo user={auth.user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
+                            <ChevronsUpDown className="ms-auto size-4" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
@@ -45,7 +46,9 @@ export function NavUser() {
                             isMobile
                                 ? 'bottom'
                                 : state === 'collapsed'
-                                  ? 'left'
+                                  ? direction === 'rtl'
+                                      ? 'right'
+                                      : 'left'
                                   : 'bottom'
                         }
                     >

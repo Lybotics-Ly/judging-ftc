@@ -15,6 +15,7 @@ import { toastErrors } from '@/lib/feedback';
 import { edit, index } from '@/routes/events';
 import { update } from '@/routes/events/assignments';
 import type { NamedOption } from '@/types';
+import { t } from '@/lib/i18n';
 
 type AssignedAward = NamedOption & { code: string; judge_ids: number[] };
 
@@ -50,7 +51,7 @@ export default function Assignments({
 
     return (
         <Page
-            title="Judge assignments"
+            title={t('Judge assignments')}
             description={
                 <Link href={edit(event.id)} className="hover:underline">
                     <bdi>{event.name}</bdi>
@@ -61,12 +62,12 @@ export default function Assignments({
                 <EmptyState
                     title={
                         judges.length === 0
-                            ? 'This event has no judges who can score'
-                            : 'This event has no awards'
+                            ? t('This event has no judges who can score')
+                            : t('This event has no awards')
                     }
                 >
                     <Link href={edit(event.id)} className="underline">
-                        Add them on the event page
+                        {t('Add them on the event page')}
                     </Link>
                 </EmptyState>
             ) : (
@@ -74,8 +75,8 @@ export default function Assignments({
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="sticky left-0 z-10 bg-background">
-                                    Award
+                                <TableHead className="sticky start-0 z-10 bg-background">
+                                    {t('Award')}
                                 </TableHead>
                                 {judges.map((judge) => (
                                     <TableHead
@@ -95,24 +96,24 @@ export default function Assignments({
                                         />
                                     </TableHead>
                                 ))}
-                                <TableHead className="text-right">
-                                    Judges
+                                <TableHead className="text-end">
+                                    {t('Judges')}
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {awards.map((award) => (
                                 <TableRow key={award.id}>
-                                    <TableCell className="sticky left-0 z-10 bg-background">
+                                    <TableCell className="sticky start-0 z-10 bg-background">
                                         <div className="flex items-center justify-between gap-3">
                                             <span
                                                 className="font-medium"
                                                 dir="auto"
                                             >
-                                                {award.name}
+                                                {t(award.name)}
                                             </span>
                                             <AllOrNone
-                                                subject={award.name}
+                                                subject={t(award.name)}
                                                 onChange={(assigned) =>
                                                     setAssigned(
                                                         [award.id],
@@ -130,7 +131,13 @@ export default function Assignments({
                                         >
                                             <Checkbox
                                                 className="size-6"
-                                                aria-label={`${judge.name} judges ${award.name}`}
+                                                aria-label={t(
+                                                    ':judge judges :award',
+                                                    {
+                                                        judge: judge.name,
+                                                        award: t(award.name),
+                                                    },
+                                                )}
                                                 checked={award.judge_ids.includes(
                                                     judge.id,
                                                 )}
@@ -144,9 +151,11 @@ export default function Assignments({
                                             />
                                         </TableCell>
                                     ))}
-                                    <TableCell className="text-right tabular-nums">
-                                        {assignedJudges(award).length} /{' '}
-                                        {judges.length}
+                                    <TableCell className="text-end tabular-nums">
+                                        <bdi dir="ltr">
+                                            {assignedJudges(award).length} /{' '}
+                                            {judges.length}
+                                        </bdi>
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -171,8 +180,8 @@ function AllOrNone({
                 variant="ghost"
                 size="icon"
                 className="size-7"
-                title="Assign all"
-                aria-label={`Assign all for ${subject}`}
+                title={t('Assign all')}
+                aria-label={t('Assign all for :subject', { subject })}
                 onClick={() => onChange(true)}
             >
                 <Check />
@@ -181,8 +190,8 @@ function AllOrNone({
                 variant="ghost"
                 size="icon"
                 className="size-7"
-                title="Remove all"
-                aria-label={`Remove all for ${subject}`}
+                title={t('Remove all')}
+                aria-label={t('Remove all for :subject', { subject })}
                 onClick={() => onChange(false)}
             >
                 <X />
@@ -192,5 +201,5 @@ function AllOrNone({
 }
 
 Assignments.layout = {
-    breadcrumbs: [{ title: 'Events', href: index() }],
+    breadcrumbs: [{ title: t('Events'), href: index() }],
 };

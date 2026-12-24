@@ -37,7 +37,7 @@ class UserRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['role.in' => 'You cannot give this role.'];
+        return ['role.in' => __('You cannot give this role.')];
     }
 
     /** @return array<string, mixed> */

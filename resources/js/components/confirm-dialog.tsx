@@ -10,6 +10,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { t } from '@/lib/i18n';
 
 export function ConfirmDialog({
     trigger,
@@ -40,7 +41,7 @@ export function ConfirmDialog({
                 </DialogHeader>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
+                        <Button variant="outline">{t('Cancel')}</Button>
                     </DialogClose>
                     <DialogClose asChild>
                         <Button

@@ -6,6 +6,7 @@ import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { destroy, index, store, update } from '@/routes/teams';
 import type { NamedOption } from '@/types';
+import { t } from '@/lib/i18n';
 
 type EditableTeam = {
     id: number;
@@ -44,16 +45,26 @@ export default function EditTeam({
     return (
         <Page
             narrow
-            title={team ? `Team #${team.team_number}` : 'New team'}
+            title={
+                team
+                    ? t('Team #:number', { number: team.team_number })
+                    : t('New team')
+            }
             actions={
                 team &&
                 canDelete && (
                     <ConfirmDialog
                         destructive
-                        trigger={<Button variant="destructive">Delete</Button>}
-                        title={`Delete team #${team.team_number}?`}
-                        description="This deletes all of its scores and awards in every event. It cannot be undone."
-                        confirmLabel="Delete team"
+                        trigger={
+                            <Button variant="destructive">{t('Delete')}</Button>
+                        }
+                        title={t('Delete team #:number?', {
+                            number: team.team_number,
+                        })}
+                        description={t(
+                            'This deletes all of its scores and awards in every event. It cannot be undone.',
+                        )}
+                        confirmLabel={t('Delete team')}
                         onConfirm={() => router.delete(destroy(team.id))}
                     />
                 )
@@ -66,10 +77,10 @@ export default function EditTeam({
                     submit(team ? update(team.id) : store());
                 }}
             >
-                <FormSection title="Team">
+                <FormSection title={t('Team')}>
                     <div className="grid gap-4 md:grid-cols-2">
                         <TextField
-                            label="Team number"
+                            label={t('Team number')}
                             type="number"
                             min={1}
                             max={99999}
@@ -79,7 +90,7 @@ export default function EditTeam({
                             onChange={(value) => setData('team_number', value)}
                         />
                         <TextField
-                            label="Team name"
+                            label={t('Team name')}
                             required
                             value={data.team_name}
                             error={errors.team_name}
@@ -87,7 +98,7 @@ export default function EditTeam({
                         />
                         <TextField
                             className="md:col-span-2"
-                            label="School or organization"
+                            label={t('School or organization')}
                             value={data.school_organization}
                             error={errors.school_organization}
                             onChange={(value) =>
@@ -95,13 +106,13 @@ export default function EditTeam({
                             }
                         />
                         <TextField
-                            label="City"
+                            label={t('City')}
                             value={data.city}
                             error={errors.city}
                             onChange={(value) => setData('city', value)}
                         />
                         <TextField
-                            label="State or province"
+                            label={t('State or province')}
                             value={data.state_province}
                             error={errors.state_province}
                             onChange={(value) =>
@@ -109,21 +120,21 @@ export default function EditTeam({
                             }
                         />
                         <TextField
-                            label="Country"
+                            label={t('Country')}
                             value={data.country}
                             error={errors.country}
                             onChange={(value) => setData('country', value)}
                         />
                         <CheckboxField
                             className="self-center"
-                            label="Rookie team"
-                            hint="First year competing in FTC"
+                            label={t('Rookie team')}
+                            hint={t('First year competing in FTC')}
                             checked={data.is_rookie}
                             onChange={(value) => setData('is_rookie', value)}
                         />
                     </div>
                 </FormSection>
-                <FormSection title="Events">
+                <FormSection title={t('Events')}>
                     <div className="space-y-3">
                         {events.map((event) => (
                             <CheckboxField
@@ -146,7 +157,7 @@ export default function EditTeam({
                     </div>
                 </FormSection>
                 <Button disabled={processing}>
-                    {team ? 'Save team' : 'Create team'}
+                    {team ? t('Save team') : t('Create team')}
                 </Button>
             </form>
         </Page>
@@ -154,5 +165,5 @@ export default function EditTeam({
 }
 
 EditTeam.layout = {
-    breadcrumbs: [{ title: 'Teams', href: index() }],
+    breadcrumbs: [{ title: t('Teams'), href: index() }],
 };

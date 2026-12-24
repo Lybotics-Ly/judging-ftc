@@ -16,6 +16,7 @@ import {
 import { useFilters } from '@/hooks/use-filters';
 import { exportOverview, index, overview } from '@/routes/deliberation';
 import type { AwardSummary, NamedOption } from '@/types';
+import { t, tChoice } from '@/lib/i18n';
 
 export default function Overview({
     events,
@@ -30,7 +31,7 @@ export default function Overview({
 
     return (
         <Page
-            title="All awards"
+            title={t('All awards')}
             actions={
                 selection.event !== null &&
                 awards.length > 0 && (
@@ -40,12 +41,12 @@ export default function Overview({
                             onClick={() => router.reload()}
                         >
                             <RefreshCw />
-                            Refresh
+                            {t('Refresh')}
                         </Button>
                         <Button variant="outline" asChild>
                             <a href={exportOverview.url(selection.event)}>
                                 <Download />
-                                Export CSV
+                                {t('Export CSV')}
                             </a>
                         </Button>
                         <FtcLiveExport
@@ -58,7 +59,7 @@ export default function Overview({
         >
             <div className="max-w-md">
                 <FilterSelect
-                    label="Event"
+                    label={t('Event')}
                     value={String(selection.event ?? '')}
                     options={events.map(({ id, name }) => ({
                         value: String(id),
@@ -71,19 +72,19 @@ export default function Overview({
                 <EmptyState
                     title={
                         selection.event === null
-                            ? 'Choose an event'
-                            : 'No awards in this event'
+                            ? t('Choose an event')
+                            : t('No awards in this event')
                     }
                 >
                     {selection.event !== null &&
-                        'Add awards from templates on the event page.'}
+                        t('Add awards from templates on the event page.')}
                 </EmptyState>
             ) : (
                 <>
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                        <Stat label="Awards" value={awards.length} />
+                        <Stat label={t('Awards')} value={awards.length} />
                         <Stat
-                            label="With winners"
+                            label={t('With winners')}
                             value={
                                 awards.filter(
                                     (award) => award.winners.length > 0,
@@ -91,13 +92,13 @@ export default function Overview({
                             }
                         />
                         <Stat
-                            label="Locked"
+                            label={t('Locked')}
                             value={
                                 awards.filter((award) => award.is_locked).length
                             }
                         />
                         <Stat
-                            label="Finalized"
+                            label={t('Finalized')}
                             value={
                                 awards.filter((award) => award.is_finalized)
                                     .length
@@ -123,12 +124,16 @@ function AwardsTable({
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Award</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Judges</TableHead>
-                        <TableHead className="text-right">Completion</TableHead>
-                        <TableHead>Top ranked</TableHead>
-                        <TableHead>Winners</TableHead>
+                        <TableHead>{t('Award')}</TableHead>
+                        <TableHead>{t('Status')}</TableHead>
+                        <TableHead className="text-end">
+                            {t('Judges')}
+                        </TableHead>
+                        <TableHead className="text-end">
+                            {t('Completion')}
+                        </TableHead>
+                        <TableHead>{t('Top ranked')}</TableHead>
+                        <TableHead>{t('Winners')}</TableHead>
                         <TableHead />
                     </TableRow>
                 </TableHeader>
@@ -137,31 +142,30 @@ function AwardsTable({
                         <TableRow key={award.id}>
                             <TableCell>
                                 <div className="font-medium" dir="auto">
-                                    {award.name}
+                                    {t(award.name)}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
-                                    {award.scored_teams}{' '}
-                                    {award.scored_teams === 1
-                                        ? 'team'
-                                        : 'teams'}{' '}
-                                    scored
+                                    {tChoice(
+                                        ':count team scored|:count teams scored',
+                                        award.scored_teams,
+                                    )}
                                 </div>
                             </TableCell>
                             <TableCell>
                                 <ToneBadge tone={awardStatusTone[award.status]}>
-                                    {award.status}
+                                    {t(award.status)}
                                 </ToneBadge>
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell className="text-end tabular-nums">
                                 {award.stats.judges}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell className="text-end tabular-nums">
                                 {award.stats.completion}%
                             </TableCell>
                             <TableCell className="whitespace-nowrap tabular-nums">
                                 {!award.weights_valid && (
                                     <span className="text-destructive">
-                                        Weights are not 100%
+                                        {t('Weights are not 100%')}
                                     </span>
                                 )}
                                 {award.top_teams.map((team) => (
@@ -187,7 +191,9 @@ function AwardsTable({
                                             </span>{' '}
                                             {winner ? (
                                                 <>
-                                                    #{winner.team_number}{' '}
+                                                    <bdi>
+                                                        #{winner.team_number}
+                                                    </bdi>{' '}
                                                     <bdi>
                                                         {winner.team_name}
                                                     </bdi>
@@ -199,14 +205,14 @@ function AwardsTable({
                                     );
                                 })}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-end">
                                 <Button variant="outline" size="sm" asChild>
                                     <Link
                                         href={index({
                                             query: { event, award: award.id },
                                         })}
                                     >
-                                        Rankings
+                                        {t('Rankings')}
                                     </Link>
                                 </Button>
                             </TableCell>
@@ -219,5 +225,5 @@ function AwardsTable({
 }
 
 Overview.layout = {
-    breadcrumbs: [{ title: 'All awards', href: overview() }],
+    breadcrumbs: [{ title: t('All awards'), href: overview() }],
 };

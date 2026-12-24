@@ -30,8 +30,8 @@ class SyncScoresRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'sheets.*.scores.*.integer' => 'Scores must be whole numbers.',
-            'sheets.*.scores.*.min' => 'Scores cannot be negative.',
+            'sheets.*.scores.*.integer' => __('Scores must be whole numbers.'),
+            'sheets.*.scores.*.min' => __('Scores cannot be negative.'),
         ];
     }
 

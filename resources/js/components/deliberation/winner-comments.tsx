@@ -6,14 +6,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { comment } from '@/routes/deliberation';
 import type { DeliberationAward, Winner } from '@/types';
+import { t } from '@/lib/i18n';
 
 export function WinnerComments({ award }: { award: DeliberationAward }) {
     return (
         <section className="space-y-4 rounded-xl border p-6">
             <div>
-                <h2 className="font-semibold">Judges&apos; Comments</h2>
+                <h2 className="font-semibold">{t("Judges' Comments")}</h2>
                 <p className="text-sm text-muted-foreground">
-                    Included in the FTC Live export.
+                    {t('Included in the FTC Live export.')}
                 </p>
             </div>
             {award.winners.map((winner) => (
@@ -54,11 +55,12 @@ function CommentForm({
     return (
         <form onSubmit={save} className="grid gap-2">
             <Label htmlFor={inputId}>
-                {place}: #{winner.team_number} <bdi>{winner.team_name}</bdi>
+                {place}: <bdi>#{winner.team_number}</bdi>{' '}
+                <bdi>{winner.team_name}</bdi>
             </Label>
             <Textarea
                 id={inputId}
-                dir="auto"
+                dir={form.data.comment ? 'auto' : undefined}
                 maxLength={2000}
                 value={form.data.comment}
                 onChange={(event) =>
@@ -70,13 +72,15 @@ function CommentForm({
                 <Button
                     size="sm"
                     disabled={!form.isDirty || form.processing}
-                    aria-label={`Save comment for team ${winner.team_number}`}
+                    aria-label={t('Save comment for team :number', {
+                        number: winner.team_number,
+                    })}
                 >
-                    Save comment
+                    {t('Save comment')}
                 </Button>
                 {form.isDirty && (
                     <span className="text-sm text-muted-foreground">
-                        Not saved yet
+                        {t('Not saved yet')}
                     </span>
                 )}
             </div>

@@ -77,7 +77,9 @@ export function Stat({
     return (
         <div className="rounded-xl border px-4 py-3">
             <div className="text-sm text-muted-foreground">{label}</div>
-            <div className="text-2xl font-semibold tabular-nums">{value}</div>
+            <div className="text-2xl font-semibold tabular-nums">
+                <bdi dir="ltr">{value}</bdi>
+            </div>
         </div>
     );
 }

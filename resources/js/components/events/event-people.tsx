@@ -16,6 +16,7 @@ import {
 import { toastErrors } from '@/lib/feedback';
 import { destroy, store, update } from '@/routes/events/people';
 import type { UserRole } from '@/types';
+import { t, tChoice } from '@/lib/i18n';
 
 export type EventPerson = {
     id: number;
@@ -47,8 +48,10 @@ export function EventPeople({
 }) {
     return (
         <FormSection
-            title="Judges and admins"
-            description="Judges must be here before you can assign them to awards. Admins only see the events they are added to."
+            title={t('Judges and admins')}
+            description={t(
+                'Judges must be here before you can assign them to awards. Admins only see the events they are added to.',
+            )}
         >
             <ul className="divide-y">
                 {people.map((person) => (
@@ -59,7 +62,7 @@ export function EventPeople({
                         <div>
                             <div className="font-medium">
                                 <bdi>{person.name}</bdi>
-                                <ToneBadge className="ml-2">
+                                <ToneBadge className="ms-2">
                                     {person.role_label}
                                 </ToneBadge>
                             </div>
@@ -70,7 +73,7 @@ export function EventPeople({
                         <div className="flex items-center gap-4">
                             {person.role === 'judge' ? (
                                 <CheckboxField
-                                    label="Can score"
+                                    label={t('Can score')}
                                     checked={person.can_score}
                                     onChange={(can_score) =>
                                         router.patch(
@@ -85,7 +88,7 @@ export function EventPeople({
                                 />
                             ) : (
                                 <CheckboxField
-                                    label="Can deliberate"
+                                    label={t('Can deliberate')}
                                     checked={
                                         person.role === 'super_admin' ||
                                         person.can_deliberate
@@ -110,12 +113,16 @@ export function EventPeople({
                                 destructive
                                 trigger={
                                     <Button variant="ghost" size="sm">
-                                        Remove
+                                        {t('Remove')}
                                     </Button>
                                 }
-                                title={`Remove ${person.name} from this event?`}
-                                description="They lose their award assignments here. Scores they already submitted are kept."
-                                confirmLabel="Remove"
+                                title={t('Remove :name from this event?', {
+                                    name: person.name,
+                                })}
+                                description={t(
+                                    'They lose their award assignments here. Scores they already submitted are kept.',
+                                )}
+                                confirmLabel={t('Remove')}
                                 onConfirm={() =>
                                     router.delete(
                                         destroy({
@@ -163,14 +170,15 @@ function AddPeopleDialog({
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline">Add people</Button>
+                <Button variant="outline">{t('Add people')}</Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Add people to this event</DialogTitle>
+                    <DialogTitle>{t('Add people to this event')}</DialogTitle>
                     <DialogDescription>
-                        Judges are allowed to score as soon as you assign them
-                        to an award.
+                        {t(
+                            'Judges are allowed to score as soon as you assign them to an award.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-3">
@@ -194,7 +202,10 @@ function AddPeopleDialog({
                 </div>
                 <DialogFooter>
                     <Button disabled={selected.length === 0} onClick={add}>
-                        Add {selected.length} people
+                        {tChoice(
+                            'Add :count person|Add :count people',
+                            selected.length,
+                        )}
                     </Button>
                 </DialogFooter>
             </DialogContent>

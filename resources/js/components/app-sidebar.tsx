@@ -31,48 +31,53 @@ import { index as scoring } from '@/routes/scoring';
 import { index as teams } from '@/routes/teams';
 import { index as users } from '@/routes/users';
 import type { NavItem } from '@/types';
+import { t } from '@/lib/i18n';
 
 type NavGroup = { label: string; items: NavItem[] };
 
 const judgeNavigation: NavGroup[] = [
     {
-        label: 'Judging',
+        label: t('Judging'),
         items: [
-            { title: 'Score teams', href: scoring(), icon: ClipboardCheck },
+            { title: t('Score teams'), href: scoring(), icon: ClipboardCheck },
         ],
     },
 ];
 
 const adminNavigation: NavGroup[] = [
     {
-        label: 'Overview',
-        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+        label: t('Overview'),
+        items: [{ title: t('Dashboard'), href: dashboard(), icon: LayoutGrid }],
     },
     {
-        label: 'Deliberation',
+        label: t('Deliberation'),
         items: [
             {
-                title: 'Rankings',
+                title: t('Rankings'),
                 href: deliberation(),
                 icon: ChartNoAxesColumn,
                 exact: true,
             },
-            { title: 'All awards', href: overview(), icon: ListChecks },
+            { title: t('All awards'), href: overview(), icon: ListChecks },
         ],
     },
     {
-        label: 'Event management',
+        label: t('Event management'),
         items: [
-            { title: 'Events', href: events(), icon: CalendarDays },
-            { title: 'Teams', href: teams(), icon: Users },
-            { title: 'Awards', href: awards(), icon: Trophy },
+            { title: t('Events'), href: events(), icon: CalendarDays },
+            { title: t('Teams'), href: teams(), icon: Users },
+            { title: t('Awards'), href: awards(), icon: Trophy },
         ],
     },
     {
-        label: 'Configuration',
+        label: t('Configuration'),
         items: [
-            { title: 'Award templates', href: awardTemplates(), icon: Files },
-            { title: 'Users', href: users(), icon: UserCog },
+            {
+                title: t('Award templates'),
+                href: awardTemplates(),
+                icon: Files,
+            },
+            { title: t('Users'), href: users(), icon: UserCog },
         ],
     },
 ];

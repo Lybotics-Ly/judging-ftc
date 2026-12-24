@@ -14,13 +14,14 @@ import {
 import { isValidScore } from '@/hooks/use-score-sheets';
 import type { ScoreSheets } from '@/hooks/use-score-sheets';
 import type { ScoreSheet, SheetCriterion } from '@/types';
+import { t } from '@/lib/i18n';
 
 type SheetProps = { sheet: ScoreSheet; scoring: ScoreSheets };
 
 const statusLabels = {
-    pending: 'Pending',
-    draft: 'Draft',
-    submitted: 'Submitted',
+    pending: t('Pending'),
+    draft: t('Draft'),
+    submitted: t('Submitted'),
 };
 
 export function ScoreTable({
@@ -35,30 +36,38 @@ export function ScoreTable({
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="sticky left-0 z-10 bg-background">
-                            Team
+                        <TableHead className="sticky start-0 z-10 bg-background">
+                            {t('Team')}
                         </TableHead>
                         {sheets[0]?.criteria.map((criterion) => (
                             <TableHead
                                 key={criterion.id}
                                 className="min-w-32 py-2 text-center whitespace-normal"
-                                title={criterion.description ?? undefined}
+                                title={
+                                    criterion.description
+                                        ? t(criterion.description)
+                                        : undefined
+                                }
                             >
-                                {criterion.name}
+                                {t(criterion.name)}
                                 <span className="block text-xs font-normal">
-                                    {criterion.weight}%, max{' '}
-                                    {criterion.max_score}
+                                    {t(':weight%, max :max', {
+                                        weight: criterion.weight,
+                                        max: criterion.max_score,
+                                    })}
                                 </span>
                             </TableHead>
                         ))}
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead>{t('Status')}</TableHead>
+                        <TableHead className="text-end">
+                            {t('Actions')}
+                        </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {sheets.map((sheet) => (
                         <TableRow key={sheet.key}>
-                            <TableCell className="sticky left-0 z-10 max-w-52 bg-background">
+                            <TableCell className="sticky start-0 z-10 max-w-52 bg-background">
                                 <TeamName sheet={sheet} />
                             </TableCell>
                             {sheet.criteria.map((criterion) => (
@@ -98,14 +107,14 @@ export function ScoreCard({
                 ) : (
                     <div>
                         <h2 className="font-medium" dir="auto">
-                            {sheet.award.name}
+                            {t(sheet.award.name)}
                         </h2>
                         {sheet.award.description && (
                             <p
                                 className="text-sm text-muted-foreground"
                                 dir="auto"
                             >
-                                {sheet.award.description}
+                                {t(sheet.award.description)}
                             </p>
                         )}
                     </div>
@@ -120,12 +129,12 @@ export function ScoreCard({
                     >
                         <div className="text-sm">
                             <div className="font-medium" dir="auto">
-                                {criterion.name}
+                                {t(criterion.name)}
                             </div>
                             <div className="text-muted-foreground">
                                 {criterion.weight}%
                                 {criterion.description &&
-                                    ` · ${criterion.description}`}
+                                    ` · ${t(criterion.description)}`}
                             </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
@@ -153,7 +162,7 @@ function TeamName({ sheet }: { sheet: ScoreSheet }) {
             </div>
             {sheet.team.is_rookie && (
                 <ToneBadge tone="info" className="mt-1">
-                    Rookie
+                    {t('Rookie')}
                 </ToneBadge>
             )}
         </div>
@@ -183,7 +192,11 @@ function ScoreInput({
             max={criterion.max_score}
             step={1}
             className="mx-auto w-20 text-center tabular-nums"
-            aria-label={`${criterion.name}, team ${sheet.team.team_number}, ${sheet.award.name}`}
+            aria-label={t(':criterion, team :number, :award', {
+                criterion: t(criterion.name),
+                number: sheet.team.team_number,
+                award: t(sheet.award.name),
+            })}
             aria-invalid={
                 !isValidScore(value, criterion.max_score) || undefined
             }
@@ -198,7 +211,7 @@ function ScoreInput({
 
 function SheetStatusBadge({ sheet, scoring }: SheetProps) {
     if (scoring.isDirty(sheet)) {
-        return <ToneBadge tone="danger">Not saved</ToneBadge>;
+        return <ToneBadge tone="danger">{t('Not saved')}</ToneBadge>;
     }
 
     return (
@@ -208,7 +221,7 @@ function SheetStatusBadge({ sheet, scoring }: SheetProps) {
             </ToneBadge>
             {sheet.is_waiting && (
                 <span className="text-xs whitespace-nowrap text-muted-foreground">
-                    Waiting to sync
+                    {t('Waiting to sync')}
                 </span>
             )}
         </div>
@@ -220,7 +233,7 @@ function SheetActions({ sheet, scoring }: SheetProps) {
         return (
             <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
                 <Lock className="size-4" />
-                Locked
+                {t('Locked')}
             </div>
         );
     }
@@ -233,17 +246,22 @@ function SheetActions({ sheet, scoring }: SheetProps) {
                 disabled={!scoring.isDirty(sheet) || !scoring.isValid(sheet)}
                 onClick={() => scoring.save([sheet], false)}
             >
-                Save draft
+                {t('Save draft')}
             </Button>
             <ConfirmDialog
                 trigger={
                     <Button size="sm" disabled={!scoring.isComplete(sheet)}>
-                        Submit
+                        {t('Submit')}
                     </Button>
                 }
-                title={`Submit ${sheet.award.name} scores for team #${sheet.team.team_number}?`}
-                description="You cannot change scores after you submit them."
-                confirmLabel="Submit scores"
+                title={t('Submit :award scores for team #:number?', {
+                    award: t(sheet.award.name),
+                    number: sheet.team.team_number,
+                })}
+                description={t(
+                    'You cannot change scores after you submit them.',
+                )}
+                confirmLabel={t('Submit scores')}
                 onConfirm={() => scoring.save([sheet], true)}
             />
         </div>

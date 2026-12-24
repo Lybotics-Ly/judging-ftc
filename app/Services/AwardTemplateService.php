@@ -78,13 +78,13 @@ class AwardTemplateService
     {
         if ($awards->contains(fn (Award $award): bool => $user->cannot('update', $award))) {
             throw ValidationException::withMessages([
-                'criteria' => 'This template is used by an event you do not have access to, so its scoring criteria cannot be changed.',
+                'criteria' => __('This template is used by an event you do not have access to, so its scoring criteria cannot be changed.'),
             ]);
         }
 
         if (! $confirmed && $awards->isNotEmpty()) {
             throw ValidationException::withMessages([
-                'confirm_reset' => "This template is used by {$awards->count()} open award(s). Changing its scoring criteria deletes every score on those awards. This cannot be undone.",
+                'confirm_reset' => trans_choice('This template is used by :count open award. Changing its scoring criteria deletes every score on it. This cannot be undone.|This template is used by :count open awards. Changing its scoring criteria deletes every score on those awards. This cannot be undone.', $awards->count()),
             ]);
         }
     }

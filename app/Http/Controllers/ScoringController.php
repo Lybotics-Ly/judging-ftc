@@ -31,7 +31,7 @@ class ScoringController extends Controller
 
     public function store(SyncScoresRequest $request, #[CurrentUser] User $judge): JsonResponse
     {
-        abort_if($request->integer('judge_id') !== $judge->id, 409, 'These scores belong to another judge.');
+        abort_if($request->integer('judge_id') !== $judge->id, 409, __('These scores belong to another judge.'));
 
         $results = array_map(
             fn (array $sheet): array => $this->scoreSheets->sync($judge, $sheet),

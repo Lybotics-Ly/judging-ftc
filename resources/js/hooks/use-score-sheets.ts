@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useSyncExternalStore } from 'react';
 import type {
     QueuedSheet,
@@ -145,11 +146,14 @@ export function useScoreSheets(store: ScoreStore, data: ScoringData) {
         return {
             award_id: sheet.award.id,
             team_id: sheet.team.id,
-            title: `${sheet.award.name}, team #${sheet.team.team_number}`,
+            title: t(':award, team #:number', {
+                award: t(sheet.award.name),
+                number: sheet.team.team_number,
+            }),
             summary: values
                 .map(
                     ({ criterion, value }) =>
-                        `${criterion.name}: ${value || '–'}`,
+                        `${t(criterion.name)}: ${value || '–'}`,
                 )
                 .join(', '),
             submit,

@@ -14,12 +14,12 @@ enum EventStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Planning => 'Planning',
-            self::Registration => 'Registration open',
-            self::Judging => 'Judging',
-            self::Deliberation => 'Deliberation',
-            self::Completed => 'Completed',
-            self::Archived => 'Archived',
+            self::Planning => __('Planning'),
+            self::Registration => __('Registration open'),
+            self::Judging => __('Judging'),
+            self::Deliberation => __('Deliberation'),
+            self::Completed => __('Completed'),
+            self::Archived => __('Archived'),
         };
     }
 

@@ -5,6 +5,7 @@ import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { destroy, index, store, update } from '@/routes/users';
 import type { Option, UserRole } from '@/types';
+import { t, tChoice } from '@/lib/i18n';
 
 type EditableUser = {
     id: number;
@@ -33,20 +34,25 @@ export default function EditUser({
     return (
         <Page
             narrow
-            title={person?.name ?? 'New user'}
+            title={person?.name ?? t('New user')}
             actions={
                 person &&
                 !person.is_self && (
                     <ConfirmDialog
                         destructive
-                        trigger={<Button variant="destructive">Delete</Button>}
-                        title={`Delete ${person.name}?`}
+                        trigger={
+                            <Button variant="destructive">{t('Delete')}</Button>
+                        }
+                        title={t('Delete :name?', { name: person.name })}
                         description={
                             person.scores_count > 0
-                                ? `This also deletes the ${person.scores_count} scores they gave, which changes rankings. It cannot be undone.`
-                                : 'It cannot be undone.'
+                                ? tChoice(
+                                      'This also deletes the :count score they gave, which changes rankings. It cannot be undone.|This also deletes the :count scores they gave, which changes rankings. It cannot be undone.',
+                                      person.scores_count,
+                                  )
+                                : t('It cannot be undone.')
                         }
-                        confirmLabel="Delete user"
+                        confirmLabel={t('Delete user')}
                         onConfirm={() => router.delete(destroy(person.id))}
                     />
                 )
@@ -59,17 +65,17 @@ export default function EditUser({
                     submit(person ? update(person.id) : store());
                 }}
             >
-                <FormSection title="User">
+                <FormSection title={t('User')}>
                     <div className="grid gap-4 md:grid-cols-2">
                         <TextField
-                            label="Name"
+                            label={t('Name')}
                             required
                             value={data.name}
                             error={errors.name}
                             onChange={(value) => setData('name', value)}
                         />
                         <TextField
-                            label="Email"
+                            label={t('Email')}
                             type="email"
                             required
                             autoComplete="off"
@@ -78,7 +84,7 @@ export default function EditUser({
                             onChange={(value) => setData('email', value)}
                         />
                         <SelectField
-                            label="Role"
+                            label={t('Role')}
                             value={data.role}
                             options={roles}
                             disabled={person?.is_self}
@@ -90,16 +96,16 @@ export default function EditUser({
                     </div>
                 </FormSection>
                 <FormSection
-                    title="Password"
+                    title={t('Password')}
                     description={
                         person
-                            ? 'Leave empty to keep the current password.'
+                            ? t('Leave empty to keep the current password.')
                             : undefined
                     }
                 >
                     <div className="grid gap-4 md:grid-cols-2">
                         <TextField
-                            label="Password"
+                            label={t('Password')}
                             type="password"
                             autoComplete="new-password"
                             required={!person}
@@ -108,7 +114,7 @@ export default function EditUser({
                             onChange={(value) => setData('password', value)}
                         />
                         <TextField
-                            label="Confirm password"
+                            label={t('Confirm password')}
                             type="password"
                             autoComplete="new-password"
                             required={!person || data.password !== ''}
@@ -120,7 +126,7 @@ export default function EditUser({
                     </div>
                 </FormSection>
                 <Button disabled={processing}>
-                    {person ? 'Save user' : 'Create user'}
+                    {person ? t('Save user') : t('Create user')}
                 </Button>
             </form>
         </Page>
@@ -128,5 +134,5 @@ export default function EditUser({
 }
 
 EditUser.layout = {
-    breadcrumbs: [{ title: 'Users', href: index() }],
+    breadcrumbs: [{ title: t('Users'), href: index() }],
 };

@@ -15,6 +15,7 @@ import {
 import { useFilters } from '@/hooks/use-filters';
 import { create, edit, index } from '@/routes/awards';
 import type { AwardStatus, NamedOption, Paginated, Sorting } from '@/types';
+import { t } from '@/lib/i18n';
 
 type AwardRow = {
     id: number;
@@ -48,25 +49,25 @@ export default function Awards({
 
     return (
         <Page
-            title="Awards"
+            title={t('Awards')}
             actions={
                 <Button asChild>
-                    <Link href={create()}>New award</Link>
+                    <Link href={create()}>{t('New award')}</Link>
                 </Button>
             }
         >
             <div className="flex flex-wrap gap-4">
                 <SearchBox
                     value={filters.search}
-                    placeholder="Search by name or code"
+                    placeholder={t('Search by name or code')}
                     onSearch={(search) => apply({ search })}
                 />
                 <div className="w-52">
                     <FilterSelect
-                        label="Event"
+                        label={t('Event')}
                         value={String(filters.event ?? 'all')}
                         options={[
-                            { value: 'all', label: 'All events' },
+                            { value: 'all', label: t('All events') },
                             ...events.map(toOption),
                         ]}
                         onChange={(event) => apply({ event })}
@@ -74,10 +75,10 @@ export default function Awards({
                 </div>
                 <div className="w-48">
                     <FilterSelect
-                        label="Template"
+                        label={t('Template')}
                         value={String(filters.template ?? 'all')}
                         options={[
-                            { value: 'all', label: 'All templates' },
+                            { value: 'all', label: t('All templates') },
                             ...templates.map(toOption),
                         ]}
                         onChange={(template) => apply({ template })}
@@ -85,20 +86,20 @@ export default function Awards({
                 </div>
                 <div className="w-36">
                     <FilterSelect
-                        label="Status"
+                        label={t('Status')}
                         value={filters.status ?? 'all'}
                         options={[
-                            { value: 'all', label: 'All' },
-                            { value: 'open', label: 'Open' },
-                            { value: 'locked', label: 'Locked' },
-                            { value: 'finalized', label: 'Finalized' },
+                            { value: 'all', label: t('All') },
+                            { value: 'open', label: t('Open') },
+                            { value: 'locked', label: t('Locked') },
+                            { value: 'finalized', label: t('Finalized') },
                         ]}
                         onChange={(status) => apply({ status })}
                     />
                 </div>
             </div>
             {awards.total === 0 ? (
-                <EmptyState title="No awards found" />
+                <EmptyState title={t('No awards found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
                     <Table>
@@ -109,25 +110,25 @@ export default function Awards({
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Award
+                                    {t('Award')}
                                 </SortableHead>
-                                <TableHead>Event</TableHead>
+                                <TableHead>{t('Event')}</TableHead>
                                 <SortableHead
                                     column="criteria_count"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Criteria
+                                    {t('Criteria')}
                                 </SortableHead>
                                 <SortableHead
                                     column="judges_count"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Judges
+                                    {t('Judges')}
                                 </SortableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead>{t('Type')}</TableHead>
+                                <TableHead>{t('Status')}</TableHead>
                                 <TableHead />
                             </TableRow>
                         </TableHeader>
@@ -138,7 +139,7 @@ export default function Awards({
                                         className="font-medium"
                                         dir="auto"
                                     >
-                                        {award.name}
+                                        {t(award.name)}
                                     </TableCell>
                                     <TableCell>
                                         <bdi>{award.event.name}</bdi>
@@ -154,8 +155,8 @@ export default function Awards({
                                     </TableCell>
                                     <TableCell>
                                         {award.is_ranked
-                                            ? 'Ranked'
-                                            : 'Single winner'}
+                                            ? t('Ranked')
+                                            : t('Single winner')}
                                         {award.is_hierarchical &&
                                             ', hierarchical'}
                                     </TableCell>
@@ -163,17 +164,17 @@ export default function Awards({
                                         <ToneBadge
                                             tone={awardStatusTone[award.status]}
                                         >
-                                            {award.status}
+                                            {t(award.status)}
                                         </ToneBadge>
                                     </TableCell>
-                                    <TableCell className="text-right">
+                                    <TableCell className="text-end">
                                         <Button
                                             variant="outline"
                                             size="sm"
                                             asChild
                                         >
                                             <Link href={edit(award.id)}>
-                                                Edit
+                                                {t('Edit')}
                                             </Link>
                                         </Button>
                                     </TableCell>
@@ -189,9 +190,9 @@ export default function Awards({
 }
 
 function toOption({ id, name }: NamedOption) {
-    return { value: String(id), label: name };
+    return { value: String(id), label: t(name) };
 }
 
 Awards.layout = {
-    breadcrumbs: [{ title: 'Awards', href: index() }],
+    breadcrumbs: [{ title: t('Awards'), href: index() }],
 };

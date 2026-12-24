@@ -115,9 +115,9 @@ class ScoreSheetService
         } catch (ValidationException $invalid) {
             return [...$result, 'status' => 'rejected', 'message' => $invalid->getMessage()];
         } catch (AuthorizationException) {
-            return [...$result, 'status' => 'rejected', 'message' => 'This award is closed for scoring, or you are no longer assigned to it.'];
+            return [...$result, 'status' => 'rejected', 'message' => __('This award is closed for scoring, or you are no longer assigned to it.')];
         } catch (ModelNotFoundException) {
-            return [...$result, 'status' => 'rejected', 'message' => 'This award or team is no longer part of the event.'];
+            return [...$result, 'status' => 'rejected', 'message' => __('This award or team is no longer part of the event.')];
         }
 
         return [...$result, 'status' => 'saved', 'message' => null];
@@ -157,13 +157,13 @@ class ScoreSheetService
             ->keyBy('criterion_id');
 
         if (array_diff(array_keys($scores), $criteria->keys()->all()) !== []) {
-            $this->fail('The criteria for this award have changed. Reload the page and try again.');
+            $this->fail(__('The criteria for this award have changed. Reload the page and try again.'));
         }
 
         $open = $criteria->reject(fn (Criterion $criterion): bool => $existing->get($criterion->id)?->isSubmitted() ?? false);
 
         if ($open->isEmpty()) {
-            $this->fail("Scores for team #{$team->team_number} on {$award->name} are already submitted.");
+            $this->fail(__('Scores for team #:number on :award are already submitted.', ['number' => $team->team_number, 'award' => __($award->name)]));
         }
 
         foreach ($open as $criterion) {
@@ -173,12 +173,12 @@ class ScoreSheetService
                 : $stored;
 
             if ($stored !== $value && array_key_exists($criterion->id, $known) && ! in_array($stored, $known[$criterion->id], true)) {
-                throw new ScoreConflictException('These scores were changed on another device after you opened them here.');
+                throw new ScoreConflictException(__('These scores were changed on another device after you opened them here.'));
             }
 
             if ($value === null) {
                 if ($submit) {
-                    $this->fail("Score every criterion for team #{$team->team_number} on {$award->name} before submitting.");
+                    $this->fail(__('Score every criterion for team #:number on :award before submitting.', ['number' => $team->team_number, 'award' => __($award->name)]));
                 }
 
                 $existing->get($criterion->id)?->delete();
@@ -187,7 +187,7 @@ class ScoreSheetService
             }
 
             if ($value < 0 || $value > $criterion->max_score) {
-                $this->fail("{$criterion->name} must be between 0 and {$criterion->max_score}.");
+                $this->fail(__(':criterion must be between 0 and :max.', ['criterion' => __($criterion->name), 'max' => $criterion->max_score]));
             }
 
             Score::query()->updateOrCreate([

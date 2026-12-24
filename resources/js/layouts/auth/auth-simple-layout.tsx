@@ -1,7 +1,9 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import LanguageTabs from '@/components/language-tabs';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
+import { t } from '@/lib/i18n';
 
 export default function AuthSimpleLayout({
     children,
@@ -19,7 +21,9 @@ export default function AuthSimpleLayout({
                     <span className="block text-2xl font-semibold tracking-widest">
                         LYBOTICS
                     </span>
-                    <span className="text-sm text-white/80">FTC Judging</span>
+                    <span className="text-sm text-white/80">
+                        {t('FTC Judging')}
+                    </span>
                 </span>
             </Link>
             <div className="flex w-full max-w-md flex-col gap-8 rounded-xl bg-card p-6 text-card-foreground shadow-lg sm:p-8">
@@ -31,6 +35,7 @@ export default function AuthSimpleLayout({
                 </div>
                 <div>{children}</div>
             </div>
+            <LanguageTabs />
         </div>
     );
 }

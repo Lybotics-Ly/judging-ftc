@@ -26,12 +26,12 @@ class DataController extends Controller
         $request->validate([
             'confirmation' => ['required', 'in:RESET'],
             'password' => ['required', 'current_password'],
-        ], ['confirmation.in' => 'Type RESET in capital letters.']);
+        ], ['confirmation.in' => __('Type RESET in capital letters.')]);
 
         $counts = $this->data->counts();
         $this->data->reset();
         Log::warning('All judging data was reset.', ['user_id' => $user->id, ...$counts]);
-        $this->toast('All data was reset.');
+        $this->toast(__('All data was reset.'));
 
         return to_route('dashboard');
     }

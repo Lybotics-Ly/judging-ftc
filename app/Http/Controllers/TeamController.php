@@ -64,7 +64,7 @@ class TeamController extends Controller
             $this->syncEvents($team, $user, $request->eventIds());
         });
 
-        $this->toast('Team created.');
+        $this->toast(__('Team created.'));
 
         return to_route('teams.index');
     }
@@ -92,7 +92,7 @@ class TeamController extends Controller
             $this->syncEvents($team, $user, $request->eventIds());
         });
 
-        $this->toast('Team saved.');
+        $this->toast(__('Team saved.'));
 
         return to_route('teams.index');
     }
@@ -102,7 +102,7 @@ class TeamController extends Controller
         Gate::authorize('delete', $team);
 
         $team->delete();
-        $this->toast('Team deleted.');
+        $this->toast(__('Team deleted.'));
 
         return to_route('teams.index');
     }

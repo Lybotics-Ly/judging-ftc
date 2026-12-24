@@ -25,6 +25,7 @@ import type {
     Sorting,
     UserRole,
 } from '@/types';
+import { t, tChoice } from '@/lib/i18n';
 
 type UserRow = {
     id: number;
@@ -53,25 +54,25 @@ export default function Users({
 
     return (
         <Page
-            title="Users"
+            title={t('Users')}
             actions={
                 <Button asChild>
-                    <Link href={create()}>New user</Link>
+                    <Link href={create()}>{t('New user')}</Link>
                 </Button>
             }
         >
             <div className="flex flex-wrap gap-4">
                 <SearchBox
                     value={filters.search}
-                    placeholder="Search by name or email"
+                    placeholder={t('Search by name or email')}
                     onSearch={(search) => apply({ search })}
                 />
                 <div className="w-44">
                     <FilterSelect
-                        label="Role"
+                        label={t('Role')}
                         value={filters.role ?? 'all'}
                         options={[
-                            { value: 'all', label: 'All roles' },
+                            { value: 'all', label: t('All roles') },
                             ...roles,
                         ]}
                         onChange={(role) => apply({ role })}
@@ -86,38 +87,40 @@ export default function Users({
                 />
             )}
             {users.total === 0 ? (
-                <EmptyState title="No users found" />
+                <EmptyState title={t('No users found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
                     <Table>
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="w-10">
-                                    <span className="sr-only">Select</span>
+                                    <span className="sr-only">
+                                        {t('Select')}
+                                    </span>
                                 </TableHead>
                                 <SortableHead
                                     column="name"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Name
+                                    {t('Name')}
                                 </SortableHead>
                                 <SortableHead
                                     column="email"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Email
+                                    {t('Email')}
                                 </SortableHead>
                                 <SortableHead
                                     column="role"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Role
+                                    {t('Role')}
                                 </SortableHead>
-                                <TableHead>Events</TableHead>
-                                <TableHead>Awards</TableHead>
+                                <TableHead>{t('Events')}</TableHead>
+                                <TableHead>{t('Awards')}</TableHead>
                                 <TableHead />
                             </TableRow>
                         </TableHeader>
@@ -127,7 +130,9 @@ export default function Users({
                                     <TableCell>
                                         {user.role === 'judge' && (
                                             <Checkbox
-                                                aria-label={`Select ${user.name}`}
+                                                aria-label={t('Select :name', {
+                                                    name: user.name,
+                                                })}
                                                 checked={selected.includes(
                                                     user.id,
                                                 )}
@@ -172,7 +177,7 @@ export default function Users({
                                     <TableCell className="tabular-nums">
                                         {user.awards_count}
                                     </TableCell>
-                                    <TableCell className="text-right">
+                                    <TableCell className="text-end">
                                         {user.can_update && (
                                             <Button
                                                 variant="outline"
@@ -180,7 +185,7 @@ export default function Users({
                                                 asChild
                                             >
                                                 <Link href={edit(user.id)}>
-                                                    Edit
+                                                    {t('Edit')}
                                                 </Link>
                                             </Button>
                                         )}
@@ -208,7 +213,7 @@ function AssignBar({
     const [eventId, setEventId] = useState('all');
     const target =
         events.find((event) => String(event.id) === eventId)?.name ??
-        'every event you manage';
+        t('every event you manage');
 
     const assign = () =>
         router.post(
@@ -229,10 +234,13 @@ function AssignBar({
         <div className="flex flex-wrap items-end gap-4 rounded-xl border bg-muted/50 p-4">
             <div className="w-64">
                 <FilterSelect
-                    label={`Add ${selected.length} selected judges to all awards of`}
+                    label={tChoice(
+                        'Add :count selected judge to all awards of|Add :count selected judges to all awards of',
+                        selected.length,
+                    )}
                     value={eventId}
                     options={[
-                        { value: 'all', label: 'Every event' },
+                        { value: 'all', label: t('Every event') },
                         ...events.map(({ id, name }) => ({
                             value: String(id),
                             label: name,
@@ -242,19 +250,23 @@ function AssignBar({
                 />
             </div>
             <ConfirmDialog
-                trigger={<Button>Add to awards</Button>}
-                title="Add judges to all awards?"
-                description={`${selected.length} judges are added to every award in ${target}. Existing assignments are kept.`}
-                confirmLabel="Add judges"
+                trigger={<Button>{t('Add to awards')}</Button>}
+                title={t('Add judges to all awards?')}
+                description={tChoice(
+                    ':count judge is added to every award in :target. Existing assignments are kept.|:count judges are added to every award in :target. Existing assignments are kept.',
+                    selected.length,
+                    { target },
+                )}
+                confirmLabel={t('Add judges')}
                 onConfirm={assign}
             />
             <Button variant="ghost" onClick={onDone}>
-                Clear selection
+                {t('Clear selection')}
             </Button>
         </div>
     );
 }
 
 Users.layout = {
-    breadcrumbs: [{ title: 'Users', href: index() }],
+    breadcrumbs: [{ title: t('Users'), href: index() }],
 };

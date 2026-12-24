@@ -4,6 +4,7 @@ import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { index, store } from '@/routes/awards';
 import type { NamedOption } from '@/types';
+import { t } from '@/lib/i18n';
 
 export default function CreateAward({
     events,
@@ -21,8 +22,10 @@ export default function CreateAward({
     return (
         <Page
             narrow
-            title="New award"
-            description="To add all standard awards at once, use the event page."
+            title={t('New award')}
+            description={t(
+                'To add all standard awards at once, use the event page.',
+            )}
         >
             <form
                 onSubmit={(event) => {
@@ -31,21 +34,23 @@ export default function CreateAward({
                 }}
             >
                 <FormSection
-                    title="Award details"
-                    description="The judging criteria are copied from the template."
+                    title={t('Award details')}
+                    description={t(
+                        'The judging criteria are copied from the template.',
+                    )}
                 >
                     <div className="grid gap-4 md:grid-cols-2">
                         <SelectField
-                            label="Event"
-                            placeholder="Choose an event"
+                            label={t('Event')}
+                            placeholder={t('Choose an event')}
                             value={data.event_id}
                             options={events.map(toOption)}
                             error={errors.event_id}
                             onChange={(value) => setData('event_id', value)}
                         />
                         <SelectField
-                            label="Template"
-                            placeholder="Choose a template"
+                            label={t('Template')}
+                            placeholder={t('Choose a template')}
                             value={data.award_template_id}
                             options={templates.map(toOption)}
                             error={errors.award_template_id}
@@ -54,14 +59,14 @@ export default function CreateAward({
                             }
                         />
                         <TextField
-                            label="Name"
-                            hint="Leave empty to use the template name."
+                            label={t('Name')}
+                            hint={t('Leave empty to use the template name.')}
                             value={data.name}
                             error={errors.name}
                             onChange={(value) => setData('name', value)}
                         />
                     </div>
-                    <Button disabled={processing}>Create award</Button>
+                    <Button disabled={processing}>{t('Create award')}</Button>
                 </FormSection>
             </form>
         </Page>
@@ -69,9 +74,9 @@ export default function CreateAward({
 }
 
 function toOption({ id, name }: NamedOption) {
-    return { value: String(id), label: name };
+    return { value: String(id), label: t(name) };
 }
 
 CreateAward.layout = {
-    breadcrumbs: [{ title: 'Awards', href: index() }],
+    breadcrumbs: [{ title: t('Awards'), href: index() }],
 };

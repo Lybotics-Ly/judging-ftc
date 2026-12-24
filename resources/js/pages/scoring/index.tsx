@@ -14,6 +14,7 @@ import { useScoreSync } from '@/hooks/use-score-sync';
 import { scoreStoreFor } from '@/lib/score-store';
 import { index } from '@/routes/scoring';
 import type { NamedOption, ScoringData } from '@/types';
+import { t, tChoice } from '@/lib/i18n';
 
 export default function Scoring({ generated_at, events, scores }: ScoringData) {
     const { auth } = usePage().props;
@@ -34,7 +35,9 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
     useEffect(() => {
         const warn = () =>
             toast.error(
-                'This device cannot store scores. Stay online and keep this page open.',
+                t(
+                    'This device cannot store scores. Stay online and keep this page open.',
+                ),
                 { id: 'score-storage' },
             );
         window.addEventListener('score-storage-failed', warn);
@@ -53,15 +56,15 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
 
     if (events.length === 0) {
         return (
-            <Page title="Score teams">
+            <Page title={t('Score teams')}>
                 <SyncStatus
                     {...syncing}
                     waitingCount={scoring.waitingCount}
                     refusedCount={scoring.refused.length}
                 />
                 <RefusedSheets scoring={scoring} />
-                <EmptyState title="Nothing to score right now">
-                    Your events appear here when judging starts.
+                <EmptyState title={t('Nothing to score right now')}>
+                    {t('Your events appear here when judging starts.')}
                 </EmptyState>
             </Page>
         );
@@ -69,8 +72,10 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
 
     return (
         <Page
-            title="Score teams"
-            description="Save drafts as you go, then submit when a team is final."
+            title={t('Score teams')}
+            description={t(
+                'Save drafts as you go, then submit when a team is final.',
+            )}
             actions={
                 sheets.length > 0 && (
                     <>
@@ -82,18 +87,26 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
                             }
                             onClick={() => scoring.save(dirtySheets, false)}
                         >
-                            Save all drafts ({dirtySheets.length})
+                            {t('Save all drafts (:count)', {
+                                count: dirtySheets.length,
+                            })}
                         </Button>
                         <ConfirmDialog
                             trigger={
                                 <Button disabled={completeSheets.length === 0}>
-                                    Submit all complete ({completeSheets.length}
-                                    )
+                                    {t('Submit all complete (:count)', {
+                                        count: completeSheets.length,
+                                    })}
                                 </Button>
                             }
-                            title={`Submit ${completeSheets.length} complete score sheets?`}
-                            description="Incomplete sheets are left as they are. You cannot change scores after you submit them."
-                            confirmLabel="Submit all"
+                            title={tChoice(
+                                'Submit :count complete score sheet?|Submit :count complete score sheets?',
+                                completeSheets.length,
+                            )}
+                            description={t(
+                                'Incomplete sheets are left as they are. You cannot change scores after you submit them.',
+                            )}
+                            confirmLabel={t('Submit all')}
                             onConfirm={() => scoring.save(completeSheets, true)}
                         />
                     </>
@@ -108,7 +121,7 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
             <RefusedSheets scoring={scoring} />
             <div className="grid items-end gap-4 md:grid-cols-3">
                 <FilterSelect
-                    label="Event"
+                    label={t('Event')}
                     value={String(event?.id ?? '')}
                     options={events.map(toOption)}
                     onChange={(id) =>
@@ -123,26 +136,30 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
                     type="single"
                     variant="outline"
                     className="w-fit"
-                    aria-label="Score by"
+                    aria-label={t('Score by')}
                     value={mode}
                     onValueChange={(value) =>
                         (value === 'award' || value === 'team') &&
                         select({ mode: value })
                     }
                 >
-                    <ToggleGroupItem value="award">By award</ToggleGroupItem>
-                    <ToggleGroupItem value="team">By team</ToggleGroupItem>
+                    <ToggleGroupItem value="award">
+                        {t('By award')}
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="team">
+                        {t('By team')}
+                    </ToggleGroupItem>
                 </ToggleGroup>
                 {isByAward ? (
                     <FilterSelect
-                        label="Award"
+                        label={t('Award')}
                         value={String(award?.id ?? '')}
                         options={awards.map(toOption)}
                         onChange={(id) => select({ award: Number(id) })}
                     />
                 ) : (
                     <FilterSelect
-                        label="Team"
+                        label={t('Team')}
                         value={String(team?.id ?? '')}
                         options={teams.map((item) => ({
                             value: String(item.id),
@@ -157,20 +174,31 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
                 <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                         <span>
-                            {submitted.length} of {sheets.length}{' '}
-                            {isByAward ? 'teams' : 'awards'} submitted
+                            {t(
+                                isByAward
+                                    ? 'Teams submitted: :done of :total'
+                                    : 'Awards submitted: :done of :total',
+                                {
+                                    done: submitted.length,
+                                    total: sheets.length,
+                                },
+                            )}
                         </span>
                         <span className="text-muted-foreground">
-                            {drafts.length} drafts,{' '}
-                            {sheets.length - submitted.length - drafts.length}{' '}
-                            pending
+                            {t('Drafts: :drafts, pending: :pending', {
+                                drafts: drafts.length,
+                                pending:
+                                    sheets.length -
+                                    submitted.length -
+                                    drafts.length,
+                            })}
                         </span>
                     </div>
                     <progress
                         className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
                         value={progress}
                         max={100}
-                        aria-label="Submitted"
+                        aria-label={t('Submitted')}
                     />
                 </div>
             )}
@@ -179,13 +207,21 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
                 <EmptyState
                     title={
                         event !== null && awards.length === 0
-                            ? 'No open awards'
-                            : `Choose ${event === null ? 'an event' : isByAward ? 'an award' : 'a team'}`
+                            ? t('No open awards')
+                            : t(
+                                  event === null
+                                      ? 'Choose an event'
+                                      : isByAward
+                                        ? 'Choose an award'
+                                        : 'Choose a team',
+                              )
                     }
                 >
                     {event !== null &&
                         awards.length === 0 &&
-                        'You are not assigned to an award in this event, or its awards are locked.'}
+                        t(
+                            'You are not assigned to an award in this event, or its awards are locked.',
+                        )}
                 </EmptyState>
             )}
 
@@ -208,9 +244,9 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
 }
 
 function toOption({ id, name }: NamedOption) {
-    return { value: String(id), label: name };
+    return { value: String(id), label: t(name) };
 }
 
 Scoring.layout = {
-    breadcrumbs: [{ title: 'Score teams', href: index() }],
+    breadcrumbs: [{ title: t('Score teams'), href: index() }],
 };

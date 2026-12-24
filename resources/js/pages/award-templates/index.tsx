@@ -14,6 +14,7 @@ import {
 import { useFilters } from '@/hooks/use-filters';
 import { create, edit, index } from '@/routes/award-templates';
 import type { Paginated, Sorting } from '@/types';
+import { t, tChoice } from '@/lib/i18n';
 
 type TemplateRow = {
     id: number;
@@ -37,23 +38,23 @@ export default function AwardTemplates({
 
     return (
         <Page
-            title="Award templates"
-            description="Reusable awards and criteria for every event."
+            title={t('Award templates')}
+            description={t('Reusable awards and criteria for every event.')}
             actions={
                 <Button asChild>
-                    <Link href={create()}>New template</Link>
+                    <Link href={create()}>{t('New template')}</Link>
                 </Button>
             }
         >
             <div className="flex">
                 <SearchBox
                     value={filters.search}
-                    placeholder="Search by name or code"
+                    placeholder={t('Search by name or code')}
                     onSearch={(search) => apply({ search })}
                 />
             </div>
             {templates.total === 0 ? (
-                <EmptyState title="No templates found" />
+                <EmptyState title={t('No templates found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
                     <Table>
@@ -64,19 +65,19 @@ export default function AwardTemplates({
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Template
+                                    {t('Template')}
                                 </SortableHead>
                                 <SortableHead
                                     column="code"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Code
+                                    {t('Code')}
                                 </SortableHead>
-                                <TableHead>Criteria</TableHead>
-                                <TableHead>Used by</TableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead>{t('Criteria')}</TableHead>
+                                <TableHead>{t('Used by')}</TableHead>
+                                <TableHead>{t('Type')}</TableHead>
+                                <TableHead>{t('Status')}</TableHead>
                                 <TableHead />
                             </TableRow>
                         </TableHeader>
@@ -87,19 +88,22 @@ export default function AwardTemplates({
                                         className="font-medium"
                                         dir="auto"
                                     >
-                                        {template.name}
+                                        {t(template.name)}
                                     </TableCell>
                                     <TableCell>{template.code}</TableCell>
                                     <TableCell className="tabular-nums">
                                         {template.criteria_templates_count}
                                     </TableCell>
                                     <TableCell className="tabular-nums">
-                                        {template.awards_count} awards
+                                        {tChoice(
+                                            ':count award|:count awards',
+                                            template.awards_count,
+                                        )}
                                     </TableCell>
                                     <TableCell>
                                         {template.is_ranked
-                                            ? 'Ranked'
-                                            : 'Single winner'}
+                                            ? t('Ranked')
+                                            : t('Single winner')}
                                         {template.is_hierarchical &&
                                             ', hierarchical'}
                                     </TableCell>
@@ -112,18 +116,18 @@ export default function AwardTemplates({
                                             }
                                         >
                                             {template.is_active
-                                                ? 'Active'
-                                                : 'Inactive'}
+                                                ? t('Active')
+                                                : t('Inactive')}
                                         </ToneBadge>
                                     </TableCell>
-                                    <TableCell className="text-right">
+                                    <TableCell className="text-end">
                                         <Button
                                             variant="outline"
                                             size="sm"
                                             asChild
                                         >
                                             <Link href={edit(template.id)}>
-                                                Edit
+                                                {t('Edit')}
                                             </Link>
                                         </Button>
                                     </TableCell>
@@ -139,5 +143,5 @@ export default function AwardTemplates({
 }
 
 AwardTemplates.layout = {
-    breadcrumbs: [{ title: 'Award templates', href: index() }],
+    breadcrumbs: [{ title: t('Award templates'), href: index() }],
 };

@@ -16,6 +16,7 @@ import {
 import { useFilters } from '@/hooks/use-filters';
 import { create, edit, forceDestroy, index, restore } from '@/routes/events';
 import type { Option, Paginated, Sorting } from '@/types';
+import { t } from '@/lib/i18n';
 
 type EventRow = {
     id: number;
@@ -52,11 +53,11 @@ export default function Events({
 
     return (
         <Page
-            title="Events"
+            title={t('Events')}
             actions={
                 canManage && (
                     <Button asChild>
-                        <Link href={create()}>New event</Link>
+                        <Link href={create()}>{t('New event')}</Link>
                     </Button>
                 )
             }
@@ -64,15 +65,15 @@ export default function Events({
             <div className="flex flex-wrap gap-4">
                 <SearchBox
                     value={filters.search}
-                    placeholder="Search by name, code or location"
+                    placeholder={t('Search by name, code or location')}
                     onSearch={(search) => apply({ search })}
                 />
                 <div className="w-48">
                     <FilterSelect
-                        label="Status"
+                        label={t('Status')}
                         value={filters.status ?? 'all'}
                         options={[
-                            { value: 'all', label: 'All statuses' },
+                            { value: 'all', label: t('All statuses') },
                             ...statuses,
                         ]}
                         onChange={(status) => apply({ status })}
@@ -81,11 +82,11 @@ export default function Events({
                 {canManage && (
                     <div className="w-40">
                         <FilterSelect
-                            label="Show"
+                            label={t('Show')}
                             value={filters.trashed ? 'trashed' : 'current'}
                             options={[
-                                { value: 'current', label: 'Current' },
-                                { value: 'trashed', label: 'Deleted' },
+                                { value: 'current', label: t('Current') },
+                                { value: 'trashed', label: t('Deleted') },
                             ]}
                             onChange={(value) =>
                                 apply({ trashed: value === 'trashed' })
@@ -95,7 +96,7 @@ export default function Events({
                 )}
             </div>
             {events.total === 0 ? (
-                <EmptyState title="No events found" />
+                <EmptyState title={t('No events found')} />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
                     <Table>
@@ -106,25 +107,25 @@ export default function Events({
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Event
+                                    {t('Event')}
                                 </SortableHead>
                                 <SortableHead
                                     column="event_date"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Date
+                                    {t('Date')}
                                 </SortableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead>{t('Status')}</TableHead>
                                 <SortableHead
                                     column="teams_count"
                                     sorting={filters}
                                     onSort={apply}
                                 >
-                                    Teams
+                                    {t('Teams')}
                                 </SortableHead>
-                                <TableHead>Awards</TableHead>
-                                <TableHead>Judges</TableHead>
+                                <TableHead>{t('Awards')}</TableHead>
+                                <TableHead>{t('Judges')}</TableHead>
                                 <TableHead />
                             </TableRow>
                         </TableHeader>
@@ -157,7 +158,9 @@ export default function Events({
                                             {event.status_label}
                                         </ToneBadge>
                                         {!event.is_active && (
-                                            <ToneBadge>Inactive</ToneBadge>
+                                            <ToneBadge>
+                                                {t('Inactive')}
+                                            </ToneBadge>
                                         )}
                                     </TableCell>
                                     <TableCell className="tabular-nums">
@@ -186,9 +189,9 @@ export default function Events({
 function EventActions({ event }: { event: EventRow }) {
     if (!event.is_trashed) {
         return (
-            <div className="text-right">
+            <div className="text-end">
                 <Button variant="outline" size="sm" asChild>
-                    <Link href={edit(event.id)}>Manage</Link>
+                    <Link href={edit(event.id)}>{t('Manage')}</Link>
                 </Button>
             </div>
         );
@@ -201,18 +204,20 @@ function EventActions({ event }: { event: EventRow }) {
                 size="sm"
                 onClick={() => router.post(restore(event.id))}
             >
-                Restore
+                {t('Restore')}
             </Button>
             <ConfirmDialog
                 destructive
                 trigger={
                     <Button variant="destructive" size="sm">
-                        Delete forever
+                        {t('Delete forever')}
                     </Button>
                 }
-                title={`Delete ${event.name} forever?`}
-                description="This deletes its awards, scores and winners. It cannot be undone."
-                confirmLabel="Delete forever"
+                title={t('Delete :name forever?', { name: event.name })}
+                description={t(
+                    'This deletes its awards, scores and winners. It cannot be undone.',
+                )}
+                confirmLabel={t('Delete forever')}
                 onConfirm={() => router.delete(forceDestroy(event.id))}
             />
         </div>
@@ -220,5 +225,5 @@ function EventActions({ event }: { event: EventRow }) {
 }
 
 Events.layout = {
-    breadcrumbs: [{ title: 'Events', href: index() }],
+    breadcrumbs: [{ title: t('Events'), href: index() }],
 };

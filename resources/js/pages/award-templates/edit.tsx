@@ -14,6 +14,7 @@ import {
 import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { destroy, index, store, update } from '@/routes/award-templates';
+import { t, tChoice } from '@/lib/i18n';
 
 type EditableTemplate = {
     id: number;
@@ -83,20 +84,29 @@ export default function EditAwardTemplate({
     return (
         <Page
             narrow
-            title={template?.name ?? 'New award template'}
+            title={template ? t(template.name) : t('New award template')}
             description={
                 template && template.linked_awards > 0
-                    ? `${template.linked_awards} open awards follow this template and update when you save.`
+                    ? tChoice(
+                          ':count open award follows this template and updates when you save.|:count open awards follow this template and update when you save.',
+                          template.linked_awards,
+                      )
                     : undefined
             }
             actions={
                 template && (
                     <ConfirmDialog
                         destructive
-                        trigger={<Button variant="destructive">Delete</Button>}
-                        title={`Delete the ${template.name} template?`}
-                        description="Awards already created from it keep their criteria and scores."
-                        confirmLabel="Delete template"
+                        trigger={
+                            <Button variant="destructive">{t('Delete')}</Button>
+                        }
+                        title={t('Delete the :name template?', {
+                            name: t(template.name),
+                        })}
+                        description={t(
+                            'Awards already created from it keep their criteria and scores.',
+                        )}
+                        confirmLabel={t('Delete template')}
                         onConfirm={() => router.delete(destroy(template.id))}
                     />
                 )
@@ -109,33 +119,33 @@ export default function EditAwardTemplate({
                     save(false);
                 }}
             >
-                <FormSection title="Template details">
+                <FormSection title={t('Template details')}>
                     <div className="grid gap-4 md:grid-cols-2">
                         <TextField
-                            label="Name"
+                            label={t('Name')}
                             required
                             value={data.name}
                             error={errors.name}
                             onChange={(value) => setData('name', value)}
                         />
                         <TextField
-                            label="Code"
+                            label={t('Code')}
                             required
-                            hint="Unique, for example inspire"
+                            hint={t('Unique, for example inspire')}
                             value={data.code}
                             error={errors.code}
                             onChange={(value) => setData('code', value)}
                         />
                         <TextareaField
                             className="md:col-span-2"
-                            label="Description"
+                            label={t('Description')}
                             value={data.description}
                             error={errors.description}
                             onChange={(value) => setData('description', value)}
                         />
                         <TextareaField
                             className="md:col-span-2"
-                            label="Judging guidelines"
+                            label={t('Judging guidelines')}
                             value={data.judging_guidelines}
                             error={errors.judging_guidelines}
                             onChange={(value) =>
@@ -143,30 +153,34 @@ export default function EditAwardTemplate({
                             }
                         />
                         <CheckboxField
-                            label="Ranked"
-                            hint="Has 1st, 2nd and 3rd places. Otherwise it has one winner."
+                            label={t('Ranked')}
+                            hint={t(
+                                'Has 1st, 2nd and 3rd places. Otherwise it has one winner.',
+                            )}
                             checked={data.is_ranked}
                             onChange={(value) => setData('is_ranked', value)}
                         />
                         <CheckboxField
-                            label="Hierarchical"
-                            hint="Marks awards like Inspire."
+                            label={t('Hierarchical')}
+                            hint={t('Marks awards like Inspire.')}
                             checked={data.is_hierarchical}
                             onChange={(value) =>
                                 setData('is_hierarchical', value)
                             }
                         />
                         <CheckboxField
-                            label="Active"
-                            hint="Inactive templates cannot be added to events."
+                            label={t('Active')}
+                            hint={t(
+                                'Inactive templates cannot be added to events.',
+                            )}
                             checked={data.is_active}
                             onChange={(value) => setData('is_active', value)}
                         />
                         <TextField
-                            label="Display order"
+                            label={t('Display order')}
                             type="number"
                             min={0}
-                            hint="Lower numbers come first."
+                            hint={t('Lower numbers come first.')}
                             value={data.display_order}
                             error={errors.display_order}
                             onChange={(value) =>
@@ -176,8 +190,10 @@ export default function EditAwardTemplate({
                     </div>
                 </FormSection>
                 <FormSection
-                    title="Criteria"
-                    description="Judges score each criterion. Weights must add up to 100%."
+                    title={t('Criteria')}
+                    description={t(
+                        'Judges score each criterion. Weights must add up to 100%.',
+                    )}
                 >
                     <CriteriaEditor
                         criteria={data.criteria}
@@ -186,16 +202,16 @@ export default function EditAwardTemplate({
                     />
                 </FormSection>
                 <Button disabled={processing}>
-                    {template ? 'Save template' : 'Create template'}
+                    {template ? t('Save template') : t('Create template')}
                 </Button>
             </form>
             <ConfirmDialog
                 destructive
                 open={errors.confirm_reset !== undefined}
                 onOpenChange={(open) => !open && form.clearErrors()}
-                title="Delete existing scores?"
+                title={t('Delete existing scores?')}
                 description={errors.confirm_reset}
-                confirmLabel="Save and delete scores"
+                confirmLabel={t('Save and delete scores')}
                 onConfirm={() => save(true)}
             />
         </Page>
@@ -203,5 +219,5 @@ export default function EditAwardTemplate({
 }
 
 EditAwardTemplate.layout = {
-    breadcrumbs: [{ title: 'Award templates', href: index() }],
+    breadcrumbs: [{ title: t('Award templates'), href: index() }],
 };
