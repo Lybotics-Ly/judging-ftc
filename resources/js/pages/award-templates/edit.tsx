@@ -37,7 +37,7 @@ type EditableTemplate = {
 };
 
 function toDrafts(template: EditableTemplate | null): CriterionDraft[] {
-    if (!template || template.criteria.length === 0) {
+    if (!template) {
         return [emptyCriterion()];
     }
 
@@ -191,9 +191,15 @@ export default function EditAwardTemplate({
                 </FormSection>
                 <FormSection
                     title={t('Criteria')}
-                    description={t(
-                        'Judges score each criterion. Weights must add up to 100%.',
-                    )}
+                    description={
+                        data.criteria.length === 0
+                            ? t(
+                                  'Inspire has no criteria: it is chosen from the results of the other awards. If you add criteria, judges score it like any other award.',
+                              )
+                            : t(
+                                  'Judges score each criterion. Weights must add up to 100%.',
+                              )
+                    }
                 >
                     <CriteriaEditor
                         criteria={data.criteria}

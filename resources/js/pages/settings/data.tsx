@@ -38,7 +38,7 @@ export default function Data({ counts }: { counts: Counts }) {
                     <Count label={t('Events')} value={counts.events} />
                     <Count label={t('Teams')} value={counts.teams} />
                     <Count
-                        label={t('Judges and admins')}
+                        label={t('Judges, assistants and admins')}
                         value={counts.accounts}
                     />
                 </dl>

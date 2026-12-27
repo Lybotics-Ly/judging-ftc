@@ -70,6 +70,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user is a judging assistant.
+     */
+    public function assistant(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Assistant,
+        ]);
+    }
+
+    /**
      * Indicate that the user is an admin.
      */
     public function admin(): static

@@ -13,7 +13,7 @@ export type Paginated<T> = {
 
 export type Sorting = { sort: string; direction: 'asc' | 'desc' };
 
-export type UserRole = 'judge' | 'admin' | 'super_admin';
+export type UserRole = 'judge' | 'assistant' | 'admin' | 'super_admin';
 
 export type SheetStatus = 'pending' | 'draft' | 'submitted';
 
@@ -56,10 +56,18 @@ export type StoredScore = {
     is_submitted: boolean;
 };
 
+export type SheetNotice = {
+    award_id: number;
+    team_id: number;
+    type: 'returned' | 'changed';
+    note: string | null;
+};
+
 export type ScoringData = {
     generated_at: number;
     events: ScoringEvent[];
     scores: StoredScore[];
+    notices?: SheetNotice[];
 };
 
 export type ScoreSheet = {
@@ -68,6 +76,7 @@ export type ScoreSheet = {
     team: ScoringTeam;
     status: SheetStatus;
     is_waiting: boolean;
+    notice: SheetNotice | null;
     criteria: SheetCriterion[];
 };
 
@@ -100,7 +109,40 @@ export type Ranking = {
         contribution: number;
         high_variance: boolean;
     }[];
-    judges: { id: number; name: string; scores: Record<number, number> }[];
+    judges: JudgeSheet[];
+    categories?: {
+        category: InspireCategory;
+        award: string;
+        rank: number;
+        score: number;
+    }[];
+    other_win?: { award: string; level: number } | null;
+};
+
+export type InspireCategory = 'robot' | 'team' | 'think';
+
+export type JudgeSheet = {
+    id: number;
+    name: string;
+    scores: Record<number, number>;
+};
+
+export type ScoreHistoryEntry = {
+    id: number;
+    team_id: number;
+    judge: string;
+    editor: string | null;
+    action: 'submitted' | 'edited' | 'returned';
+    note: string | null;
+    at: string;
+    changes: { name: string; from: number | null; to: number }[];
+};
+
+export type ReturnedSheet = {
+    id: number;
+    team_number: number;
+    judge: string;
+    note: string | null;
 };
 
 export type Level = { level: number; label: string; is_available: boolean };
@@ -120,6 +162,9 @@ export type DeliberationAward = {
     is_ranked: boolean;
     is_locked: boolean;
     is_finalized: boolean;
+    is_chosen_from_other_awards: boolean;
+    history: ScoreHistoryEntry[];
+    returned_sheets: ReturnedSheet[];
     team_count: number;
     levels: Level[];
     winners: Winner[];
@@ -135,6 +180,7 @@ export type AwardSummary = {
     code: string;
     status: AwardStatus;
     ftc_live_places: number;
+    is_chosen_from_other_awards: boolean;
     levels: Level[];
     winners: Winner[];
     stats: ScoringStats;

@@ -91,14 +91,15 @@ export function useScoreSheets(store: ScoreStore, data: ScoringData) {
             const saved = stored.get(`${sheetTeam.id}-${criterion.id}`);
             const isStoredFinal = saved?.is_submitted ?? false;
             const isPending =
-                !isStoredFinal && pending?.scores[criterion.id] !== undefined;
+                pending?.scores[criterion.id] !== undefined &&
+                (pending.submit || !isStoredFinal);
 
             return {
                 ...criterion,
                 score: isPending
                     ? pending.scores[criterion.id]
                     : (saved?.score ?? null),
-                is_submitted: isStoredFinal || (isPending && pending.submit),
+                is_submitted: isPending ? pending.submit : isStoredFinal,
             };
         });
 
@@ -109,6 +110,13 @@ export function useScoreSheets(store: ScoreStore, data: ScoringData) {
             criteria,
             status: sheetStatus(criteria),
             is_waiting: pending?.state === 'waiting',
+            notice: pending
+                ? null
+                : ((data.notices ?? []).find(
+                      ({ award_id, team_id }) =>
+                          award_id === sheetAward.id &&
+                          team_id === sheetTeam.id,
+                  ) ?? null),
         };
     };
 
@@ -123,15 +131,17 @@ export function useScoreSheets(store: ScoreStore, data: ScoringData) {
             : [];
 
     const valueOf = (sheet: ScoreSheet, criterion: SheetCriterion): string =>
-        criterion.is_submitted
-            ? String(criterion.score ?? '')
-            : (state.edits[sheet.key]?.[criterion.id] ??
-              String(criterion.score ?? ''));
+        state.edits[sheet.key]?.[criterion.id] ?? String(criterion.score ?? '');
 
     const isValid = (sheet: ScoreSheet): boolean =>
         sheet.criteria.every((criterion) =>
             isValidScore(valueOf(sheet, criterion), criterion.max_score),
         );
+
+    const isFilled = (sheet: ScoreSheet): boolean =>
+        sheet.criteria.length > 0 &&
+        isValid(sheet) &&
+        sheet.criteria.every((criterion) => valueOf(sheet, criterion) !== '');
 
     const queueSheet = (
         sheet: ScoreSheet,
@@ -190,12 +200,30 @@ export function useScoreSheets(store: ScoreStore, data: ScoringData) {
             state.edits[sheet.key] !== undefined &&
             sheet.status !== 'submitted',
         isComplete: (sheet: ScoreSheet): boolean =>
-            sheet.status !== 'submitted' &&
-            sheet.criteria.length > 0 &&
-            isValid(sheet) &&
-            sheet.criteria.every(
-                (criterion) => valueOf(sheet, criterion) !== '',
+            sheet.status !== 'submitted' && isFilled(sheet),
+        isEditing: (sheet: ScoreSheet): boolean =>
+            state.edits[sheet.key] !== undefined &&
+            sheet.status === 'submitted',
+        canSaveEdit: (sheet: ScoreSheet): boolean =>
+            isFilled(sheet) &&
+            sheet.criteria.some(
+                (criterion) =>
+                    valueOf(sheet, criterion) !== String(criterion.score ?? ''),
             ),
+        startEdit: (sheet: ScoreSheet) =>
+            store.update((current) => ({
+                ...current,
+                edits: { ...current.edits, [sheet.key]: {} },
+            })),
+        cancelEdit: (sheet: ScoreSheet) =>
+            store.update((current) => ({
+                ...current,
+                edits: Object.fromEntries(
+                    Object.entries(current.edits).filter(
+                        ([key]) => key !== sheet.key,
+                    ),
+                ),
+            })),
         select: (selection: Partial<ScoringSelection>) =>
             store.update((current) => ({
                 ...current,

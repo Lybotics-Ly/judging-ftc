@@ -26,6 +26,7 @@ class ScoringController extends Controller
             'generated_at' => $generatedAt,
             'events' => $this->scoreSheets->describe($events),
             'scores' => $this->scoreSheets->scoresFor($judge, $events),
+            'notices' => $this->scoreSheets->noticesFor($judge, $events),
         ]);
     }
 

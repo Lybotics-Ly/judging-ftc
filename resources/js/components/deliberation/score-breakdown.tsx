@@ -1,4 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
+import { JudgeSheets } from '@/components/deliberation/judge-sheets';
+import { ScoreHistory } from '@/components/deliberation/score-history';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -16,11 +18,16 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { cn } from '@/lib/utils';
-import type { Ranking } from '@/types';
+import type { DeliberationAward, Ranking } from '@/types';
 import { t } from '@/lib/i18n';
 
-export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
+export function ScoreBreakdown({
+    award,
+    ranking,
+}: {
+    award: DeliberationAward;
+    ranking: Ranking;
+}) {
     const hasHighVariance = ranking.criteria.some(
         (criterion) => criterion.high_variance,
     );
@@ -93,43 +100,7 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                         ))}
                     </TableBody>
                 </Table>
-                <Table stacked>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>{t('Judge')}</TableHead>
-                            {ranking.criteria.map((criterion) => (
-                                <TableHead
-                                    key={criterion.id}
-                                    className="py-2 text-center text-xs whitespace-normal"
-                                >
-                                    {t(criterion.name)}
-                                </TableHead>
-                            ))}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody className="tabular-nums">
-                        {ranking.judges.map((judge) => (
-                            <TableRow key={judge.id}>
-                                <TableCell dir="auto" className="font-medium">
-                                    {judge.name}
-                                </TableCell>
-                                {ranking.criteria.map((criterion) => (
-                                    <TableCell
-                                        key={criterion.id}
-                                        label={t(criterion.name)}
-                                        className={cn(
-                                            'text-center',
-                                            criterion.high_variance &&
-                                                'bg-red-50 dark:bg-red-950/40',
-                                        )}
-                                    >
-                                        {judge.scores[criterion.id] ?? '–'}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                <JudgeSheets award={award} ranking={ranking} />
                 {hasHighVariance && (
                     <p className="flex items-start gap-2 text-sm text-red-700 dark:text-red-300">
                         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
@@ -138,6 +109,11 @@ export function ScoreBreakdown({ ranking }: { ranking: Ranking }) {
                         )}
                     </p>
                 )}
+                <ScoreHistory
+                    entries={award.history.filter(
+                        ({ team_id }) => team_id === ranking.team_id,
+                    )}
+                />
             </DialogContent>
         </Dialog>
     );

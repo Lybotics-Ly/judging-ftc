@@ -17,14 +17,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable $event_date
  * @property EventStatus $status
  */
-#[Fillable(['name', 'code', 'description', 'event_date', 'location', 'status', 'is_active', 'settings'])]
+#[Fillable(['name', 'code', 'description', 'event_date', 'location', 'status', 'is_active', 'judging_rooms', 'settings'])]
 class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
     use HasFactory, SoftDeletes;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'planning', 'is_active' => true];
+    protected $attributes = ['status' => 'planning', 'is_active' => true, 'judging_rooms' => 0];
 
     /** @return BelongsToMany<Team, $this> */
     public function teams(): BelongsToMany
@@ -63,6 +63,18 @@ class Event extends Model
             ->where('users.role', UserRole::Judge->value);
     }
 
+    /** @return HasMany<QueueEntry, $this> */
+    public function queueEntries(): HasMany
+    {
+        return $this->hasMany(QueueEntry::class);
+    }
+
+    /** @return HasMany<TeamNote, $this> */
+    public function teamNotes(): HasMany
+    {
+        return $this->hasMany(TeamNote::class);
+    }
+
     public function acceptsScores(): bool
     {
         return $this->is_active && $this->status === EventStatus::Judging;
@@ -75,6 +87,7 @@ class Event extends Model
             'event_date' => 'date',
             'status' => EventStatus::class,
             'is_active' => 'boolean',
+            'judging_rooms' => 'integer',
             'settings' => 'array',
         ];
     }

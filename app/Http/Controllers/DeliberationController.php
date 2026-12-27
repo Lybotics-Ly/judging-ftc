@@ -6,8 +6,9 @@ use App\Models\Award;
 use App\Models\Event;
 use App\Models\Team;
 use App\Models\User;
-use App\Services\AhpCalculationService;
+use App\Services\AwardRankingService;
 use App\Services\FtcLiveExportService;
+use App\Services\ScoreHistoryService;
 use App\Support\Csv;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,7 +25,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class DeliberationController extends Controller
 {
     public function __construct(
-        private readonly AhpCalculationService $ahp,
+        private readonly AwardRankingService $rankings,
+        private readonly ScoreHistoryService $history,
         private readonly FtcLiveExportService $ftcLive,
     ) {}
 
@@ -43,9 +45,12 @@ class DeliberationController extends Controller
             'award' => $award === null ? null : [
                 ...$award->only(['id', 'name', 'is_ranked', 'is_locked', 'is_finalized']),
                 'team_count' => $teamCount,
+                'is_chosen_from_other_awards' => $award->isChosenFromOtherAwards(),
+                'history' => $this->history->forAward($award),
+                'returned_sheets' => $this->history->waitingForJudge($award),
                 'levels' => $this->levels($award, $teamCount, $winners),
                 'winners' => $winners,
-                ...$this->ahp->evaluate($award),
+                ...$this->rankings->evaluate($award),
             ],
         ]);
     }
@@ -74,7 +79,7 @@ class DeliberationController extends Controller
 
         DB::transaction(function () use ($award, $data, $user): void {
             $this->lockOpen($award);
-            $ranking = collect($this->ahp->evaluate($award)['rankings'])->firstWhere('team_id', (int) $data['team_id']);
+            $ranking = collect($this->rankings->evaluate($award)['rankings'])->firstWhere('team_id', (int) $data['team_id']);
 
             $comment = $award->awardAssignments()->where('team_id', $data['team_id'])->value('comment');
 
@@ -174,7 +179,7 @@ class DeliberationController extends Controller
             __($ranking['variance']),
             $this->levelLabel($award, $winners->get($ranking['team_id'])['level'] ?? null),
             $ranking['is_rookie'] ? __('Yes') : __('No'),
-        ], $this->ahp->evaluate($award)['rankings']);
+        ], $this->rankings->evaluate($award)['rankings']);
 
         return Csv::download(
             "{$event->name} {$award->name} rankings",
@@ -285,12 +290,13 @@ class DeliberationController extends Controller
         $ftcTypes = $this->ftcLive->match($awards);
 
         return array_values($awards->map(function (Award $award) use ($teamCount, $ftcTypes): array {
-            $evaluation = $this->ahp->evaluate($award);
+            $evaluation = $this->rankings->evaluate($award);
             $winners = $this->winners($award);
 
             return [
                 ...$award->only(['id', 'name', 'code', 'is_locked', 'is_finalized']),
                 'status' => $award->statusLabel(),
+                'is_chosen_from_other_awards' => $award->isChosenFromOtherAwards(),
                 'ftc_live_places' => isset($ftcTypes[$award->id]) ? $ftcTypes[$award->id]->places($teamCount) : 0,
                 'levels' => $this->levels($award, $teamCount, $winners),
                 'winners' => $winners,

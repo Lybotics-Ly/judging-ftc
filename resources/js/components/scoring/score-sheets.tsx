@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { MessageSquareWarning, Pencil } from 'lucide-react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { sheetStatusTone, ToneBadge } from '@/components/tone-badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/table';
 import { isValidScore } from '@/hooks/use-score-sheets';
 import type { ScoreSheets } from '@/hooks/use-score-sheets';
+import { cn } from '@/lib/utils';
 import type { ScoreSheet, SheetCriterion } from '@/types';
 import { t } from '@/lib/i18n';
 
@@ -69,6 +70,7 @@ export function ScoreTable({
                         <TableRow key={sheet.key}>
                             <TableCell className="sticky start-0 z-10 max-w-52 bg-background">
                                 <TeamName sheet={sheet} />
+                                <SheetNoticeText sheet={sheet} />
                             </TableCell>
                             {sheet.criteria.map((criterion) => (
                                 <TableCell
@@ -121,6 +123,7 @@ export function ScoreCard({
                 )}
                 <SheetStatusBadge {...{ sheet, scoring }} />
             </header>
+            <SheetNoticeText sheet={sheet} className="px-4 pt-3" />
             <ul className="divide-y px-4">
                 {sheet.criteria.map((criterion) => (
                     <li
@@ -151,6 +154,45 @@ export function ScoreCard({
     );
 }
 
+function SheetNoticeText({
+    sheet: { notice, status },
+    className,
+}: {
+    sheet: ScoreSheet;
+    className?: string;
+}) {
+    if (notice === null) {
+        return null;
+    }
+
+    if (notice.type === 'changed' || status === 'submitted') {
+        return (
+            <p className={cn('text-xs text-muted-foreground', className)}>
+                {t('An admin changed these scores.')}
+            </p>
+        );
+    }
+
+    return (
+        <div
+            className={cn(
+                'flex items-start gap-2 text-sm whitespace-normal text-amber-900 dark:text-amber-300',
+                className,
+            )}
+        >
+            <MessageSquareWarning className="mt-0.5 size-4 shrink-0" />
+            <div>
+                {t('Sent back to you. Check the scores and submit again.')}
+                {notice.note && (
+                    <p className="break-words" dir="auto">
+                        {notice.note}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
 function TeamName({ sheet }: { sheet: ScoreSheet }) {
     return (
         <div>
@@ -176,7 +218,7 @@ function ScoreInput({
 }: SheetProps & { criterion: SheetCriterion }) {
     const value = scoring.valueOf(sheet, criterion);
 
-    if (criterion.is_submitted) {
+    if (criterion.is_submitted && !scoring.isEditing(sheet)) {
         return (
             <span className="font-semibold text-foreground tabular-nums">
                 {value}
@@ -214,6 +256,10 @@ function SheetStatusBadge({ sheet, scoring }: SheetProps) {
         return <ToneBadge tone="danger">{t('Not saved')}</ToneBadge>;
     }
 
+    if (scoring.isEditing(sheet)) {
+        return <ToneBadge tone="warning">{t('Editing')}</ToneBadge>;
+    }
+
     return (
         <div className="flex flex-col items-start gap-1">
             <ToneBadge tone={sheetStatusTone[sheet.status]}>
@@ -229,11 +275,42 @@ function SheetStatusBadge({ sheet, scoring }: SheetProps) {
 }
 
 function SheetActions({ sheet, scoring }: SheetProps) {
+    if (scoring.isEditing(sheet)) {
+        return (
+            <div className="flex justify-end gap-2">
+                <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => scoring.cancelEdit(sheet)}
+                >
+                    {t('Cancel')}
+                </Button>
+                <Button
+                    size="sm"
+                    disabled={!scoring.canSaveEdit(sheet)}
+                    onClick={() => scoring.save([sheet], true)}
+                >
+                    {t('Save changes')}
+                </Button>
+            </div>
+        );
+    }
+
     if (sheet.status === 'submitted') {
         return (
-            <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
-                <Lock className="size-4" />
-                {t('Locked')}
+            <div className="flex justify-end">
+                <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label={t('Edit :award scores for team #:number', {
+                        award: t(sheet.award.name),
+                        number: sheet.team.team_number,
+                    })}
+                    onClick={() => scoring.startEdit(sheet)}
+                >
+                    <Pencil />
+                    {t('Edit')}
+                </Button>
             </div>
         );
     }
@@ -259,7 +336,7 @@ function SheetActions({ sheet, scoring }: SheetProps) {
                     number: sheet.team.team_number,
                 })}
                 description={t(
-                    'You cannot change scores after you submit them.',
+                    'You can still edit them until the award is locked. Every change is recorded.',
                 )}
                 confirmLabel={t('Submit scores')}
                 onConfirm={() => scoring.save([sheet], true)}

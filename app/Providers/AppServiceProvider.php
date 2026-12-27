@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('administer', fn (User $user): bool => $user->isAdmin());
         Gate::define('reset-data', fn (User $user): bool => $user->isSuperAdmin());
+        Gate::define('coordinate-queue', fn (User $user): bool => $user->isAdmin() || $user->isAssistant());
         Gate::define('judge', fn (User $user): bool => $user->isJudge());
     }
 

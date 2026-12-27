@@ -63,7 +63,7 @@ class EventService
         return DB::transaction(fn (): int => (int) $events->sum(function (Event $event) use ($judgeIds): int {
             $event->users()->syncWithoutDetaching(array_fill_keys($judgeIds, ['can_score' => true]));
 
-            return (int) $event->awards()->get()->sum(
+            return (int) $event->awards()->get()->reject(fn (Award $award): bool => $award->isChosenFromOtherAwards())->sum(
                 fn (Award $award): int => count($award->judges()->syncWithoutDetaching($judgeIds)['attached']),
             );
         }));

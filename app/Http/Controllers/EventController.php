@@ -83,6 +83,7 @@ class EventController extends Controller
             'awards' => $event->awards()->withCount(['criteria', 'judges'])->orderBy('name')->get()->map(fn (Award $award): array => [
                 ...$award->only(['id', 'name', 'criteria_count', 'judges_count', 'is_locked', 'is_finalized']),
                 'status' => $award->statusLabel(),
+                'is_chosen_from_other_awards' => $award->isChosenFromOtherAwards(),
             ]),
             'templates' => $this->eventService->unusedTemplates($event)->get()->map(fn (AwardTemplate $template): array => $template->only(['id', 'name', 'description'])),
             'people' => $event->users()->orderBy('name')->get()->map(fn (User $person): array => [

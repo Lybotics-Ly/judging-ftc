@@ -111,6 +111,7 @@ class AwardTemplateService
 
         if ($resetScores) {
             $award->scores()->delete();
+            $award->scoreRevisions()->delete();
             $award->criteria()->delete();
             $template->criteriaTemplates->each(fn (CriterionTemplate $criterion) => $criterion->cloneForAward($award));
 

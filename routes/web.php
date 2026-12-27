@@ -7,6 +7,8 @@ use App\Http\Controllers\DeliberationController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventPersonController;
 use App\Http\Controllers\JudgeAssignmentController;
+use App\Http\Controllers\JudgeScoreController;
+use App\Http\Controllers\JudgingQueueController;
 use App\Http\Controllers\ScoringController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
@@ -24,6 +26,18 @@ Route::middleware('auth')->group(function () {
         Route::post('scoring', [ScoringController::class, 'store'])->name('scoring.store');
     });
 
+    Route::prefix('queue')->name('queue.')->middleware('can:coordinate-queue')->group(function () {
+        Route::get('/', [JudgingQueueController::class, 'index'])->name('index');
+        Route::delete('notes/{note}', [JudgingQueueController::class, 'destroyNote'])->name('notes.destroy');
+
+        Route::prefix('events/{event}')->middleware('can:coordinate,event')->group(function () {
+            Route::put('rooms', [JudgingQueueController::class, 'rooms'])->name('rooms');
+            Route::put('teams/{team}', [JudgingQueueController::class, 'move'])->name('move');
+            Route::put('teams/{team}/position', [JudgingQueueController::class, 'reorder'])->name('reorder');
+            Route::post('teams/{team}/notes', [JudgingQueueController::class, 'storeNote'])->name('notes.store');
+        });
+    });
+
     Route::middleware('can:administer')->group(function () {
         Route::get('deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
         Route::get('deliberation/overview', [DeliberationController::class, 'overview'])->name('deliberation.overview');
@@ -36,6 +50,8 @@ Route::middleware('auth')->group(function () {
             Route::post('winners', [DeliberationController::class, 'assign'])->name('assign');
             Route::delete('winners/{level}', [DeliberationController::class, 'unassign'])->whereNumber('level')->name('unassign');
             Route::put('winners/{team}/comment', [DeliberationController::class, 'comment'])->name('comment');
+            Route::put('teams/{team}/judges/{judge}/scores', [JudgeScoreController::class, 'update'])->name('scores.update');
+            Route::post('teams/{team}/judges/{judge}/send-back', [JudgeScoreController::class, 'sendBack'])->name('scores.send-back');
             Route::post('lock', [DeliberationController::class, 'lock'])->name('lock');
             Route::post('unlock', [DeliberationController::class, 'unlock'])->name('unlock');
             Route::post('finalize', [DeliberationController::class, 'finalize'])->name('finalize');

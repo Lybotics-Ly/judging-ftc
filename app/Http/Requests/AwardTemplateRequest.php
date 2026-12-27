@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\FtcAwardType;
 use App\Models\AwardTemplate;
 use App\Services\AwardTemplateService;
 use Closure;
@@ -26,7 +27,7 @@ class AwardTemplateRequest extends FormRequest
             'is_hierarchical' => ['required', 'boolean'],
             'is_active' => ['required', 'boolean'],
             'display_order' => ['required', 'integer', 'min:0'],
-            'criteria' => ['required', 'array', 'list', 'min:1'],
+            'criteria' => $this->isInspire() ? ['present', 'array', 'list'] : ['required', 'array', 'list', 'min:1'],
             'criteria.*.id' => ['nullable', 'integer', 'distinct'],
             'criteria.*.name' => ['required', 'string', 'max:255'],
             'criteria.*.description' => ['nullable', 'string', 'max:5000'],
@@ -50,7 +51,7 @@ class AwardTemplateRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty()) {
+            if ($validator->errors()->isNotEmpty() || $this->criteria() === []) {
                 return;
             }
 
@@ -66,6 +67,11 @@ class AwardTemplateRequest extends FormRequest
     public function attributesToSave(): array
     {
         return $this->safe()->except(['criteria', 'confirm_reset']);
+    }
+
+    private function isInspire(): bool
+    {
+        return FtcAwardType::guess($this->string('code')->toString(), $this->string('name')->toString()) === FtcAwardType::Inspire;
     }
 
     /** @return list<CriterionRow> */

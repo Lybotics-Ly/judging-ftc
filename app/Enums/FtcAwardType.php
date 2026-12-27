@@ -44,6 +44,16 @@ enum FtcAwardType: int
         };
     }
 
+    public function inspireCategory(): ?InspireCategory
+    {
+        return match ($this) {
+            self::Control, self::Design, self::Innovate => InspireCategory::Robot,
+            self::Connect, self::Reach, self::Sustain => InspireCategory::Team,
+            self::Think => InspireCategory::Think,
+            self::JudgesChoice, self::Inspire => null,
+        };
+    }
+
     public static function guess(string $code, string $name): ?self
     {
         return self::fromText($code) ?? self::fromText($name);

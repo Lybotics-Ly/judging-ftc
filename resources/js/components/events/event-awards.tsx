@@ -24,6 +24,7 @@ export type EventAward = {
     name: string;
     criteria_count: number;
     judges_count: number;
+    is_chosen_from_other_awards: boolean;
     status: AwardStatus;
 };
 
@@ -63,16 +64,18 @@ export function EventAwards({
                                 <bdi>{t(award.name)}</bdi>
                             </Link>
                             <div className="text-muted-foreground">
-                                {formatList([
-                                    tChoice(
-                                        ':count criterion|:count criteria',
-                                        award.criteria_count,
-                                    ),
-                                    tChoice(
-                                        ':count judge|:count judges',
-                                        award.judges_count,
-                                    ),
-                                ])}
+                                {award.is_chosen_from_other_awards
+                                    ? t('Chosen from the other awards')
+                                    : formatList([
+                                          tChoice(
+                                              ':count criterion|:count criteria',
+                                              award.criteria_count,
+                                          ),
+                                          tChoice(
+                                              ':count judge|:count judges',
+                                              award.judges_count,
+                                          ),
+                                      ])}
                             </div>
                         </div>
                         <ToneBadge tone={awardStatusTone[award.status]}>

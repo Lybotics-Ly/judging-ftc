@@ -22,10 +22,13 @@ class JudgeAssignmentController extends Controller
         return Inertia::render('events/assignments', [
             'event' => $event->only(['id', 'name']),
             'judges' => $event->judges()->orderBy('name')->get()->map(fn (User $judge): array => $judge->only(['id', 'name'])),
-            'awards' => $event->awards()->with('judges')->orderBy('name')->get()->map(fn (Award $award): array => [
-                ...$award->only(['id', 'name', 'code']),
-                'judge_ids' => $award->judges->modelKeys(),
-            ]),
+            'awards' => $event->awards()->with('judges')->orderBy('name')->get()
+                ->reject(fn (Award $award): bool => $award->isChosenFromOtherAwards())
+                ->map(fn (Award $award): array => [
+                    ...$award->only(['id', 'name', 'code']),
+                    'judge_ids' => $award->judges->modelKeys(),
+                ])
+                ->values(),
         ]);
     }
 

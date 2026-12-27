@@ -25,5 +25,6 @@ class DevUserSeeder extends Seeder
         $this->command->info('  Super admin: melkmeshi@ftc.test');
         $this->command->info('  Admins: '.implode(', ', array_keys(DemoDataSeeder::ADMINS)));
         $this->command->info('  Judges: '.implode(', ', array_keys(DemoDataSeeder::JUDGES)));
+        $this->command->info('  Judging assistants: '.implode(', ', array_keys(DemoDataSeeder::ASSISTANTS)));
     }
 }

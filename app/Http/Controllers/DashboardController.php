@@ -18,6 +18,10 @@ class DashboardController extends Controller
             return to_route('scoring.index');
         }
 
+        if ($user->isAssistant()) {
+            return to_route('queue.index');
+        }
+
         $events = $user->accessibleEvents()
             ->withCount(['teams', 'awards', 'judges', 'awards as finalized_awards_count' => fn (Builder $awards) => $awards->where('is_finalized', true)])
             ->orderByDesc('event_date')

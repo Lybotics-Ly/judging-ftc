@@ -69,6 +69,11 @@ class User extends Authenticatable implements PasskeyUser
         return $this->role === UserRole::Judge;
     }
 
+    public function isAssistant(): bool
+    {
+        return $this->role === UserRole::Assistant;
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->role, [UserRole::Admin, UserRole::SuperAdmin], true);

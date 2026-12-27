@@ -3,14 +3,16 @@
 namespace Database\Seeders;
 
 use App\Enums\EventStatus;
+use App\Enums\QueueStatus;
 use App\Enums\UserRole;
 use App\Models\Award;
 use App\Models\Event;
 use App\Models\Score;
 use App\Models\Team;
 use App\Models\User;
-use App\Services\AhpCalculationService;
+use App\Services\AwardRankingService;
 use App\Services\EventService;
+use App\Services\JudgingQueueService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +34,10 @@ class DemoDataSeeder extends Seeder
         'abdueslam@ftc.test' => 'Abdueslam',
         'mahmoud.mabrok@ftc.test' => 'Mahmoud Mabrok',
         'abdulraham.abukokat@ftc.test' => 'Abdulraham Abukokat',
+    ];
+
+    public const array ASSISTANTS = [
+        'assistant@ftc.test' => 'Judging Assistant',
     ];
 
     private const array TEAMS = [
@@ -82,12 +88,13 @@ class DemoDataSeeder extends Seeder
 
     public function __construct(
         private readonly EventService $events,
-        private readonly AhpCalculationService $ahp,
+        private readonly AwardRankingService $rankings,
+        private readonly JudgingQueueService $queue,
     ) {}
 
     public static function exists(): bool
     {
-        return User::query()->whereIn('email', array_keys([...self::ADMINS, ...self::JUDGES]))->exists();
+        return User::query()->whereIn('email', array_keys([...self::ADMINS, ...self::JUDGES, ...self::ASSISTANTS]))->exists();
     }
 
     public function run(string $password = 'password'): void
@@ -95,6 +102,7 @@ class DemoDataSeeder extends Seeder
         DB::transaction(function () use ($password): void {
             $admins = $this->people(self::ADMINS, UserRole::Admin, $password);
             $judges = $this->people(self::JUDGES, UserRole::Judge, $password);
+            $assistants = $this->people(self::ASSISTANTS, UserRole::Assistant, $password);
             $teams = $this->teams();
 
             $judging = $this->event([
@@ -106,6 +114,9 @@ class DemoDataSeeder extends Seeder
             ], $admins, $judges, $teams);
             $this->score($judging, $judges->take(3), $teams->take(20));
             $this->score($judging, $judges->slice(3, 1), $teams->take(5), submitted: false);
+
+            $judging->users()->attach($assistants->modelKeys());
+            $this->queueTeams($judging, $assistants->firstOrFail());
 
             $finished = $this->event([
                 'name' => 'Benghazi Scrimmage (demo)',
@@ -163,9 +174,32 @@ class DemoDataSeeder extends Seeder
         $event->teams()->attach($teams->modelKeys(), ['is_active' => true]);
         $event->users()->attach($admins->modelKeys(), ['can_score' => false, 'can_deliberate' => true]);
         $event->users()->attach($judges->modelKeys(), ['can_score' => true, 'can_deliberate' => false]);
-        $event->awards()->get()->each(fn (Award $award) => $award->judges()->attach($judges->modelKeys()));
+        $event->awards()->get()->reject(fn (Award $award): bool => $award->isChosenFromOtherAwards())->each(fn (Award $award) => $award->judges()->attach($judges->modelKeys()));
 
         return $event;
+    }
+
+    private function queueTeams(Event $event, User $assistant): void
+    {
+        $this->queue->setRooms($event, 3);
+        $teams = $event->activeTeams()->orderBy('team_number')->take(7)->get();
+
+        foreach ($teams as $index => $team) {
+            if ($index === 6) {
+                $this->queue->move($event, $team, QueueStatus::Absent, null);
+
+                continue;
+            }
+
+            $this->queue->move($event, $team, QueueStatus::InRoom, $index % 3 + 1);
+
+            if ($index < 4) {
+                $this->queue->move($event, $team, QueueStatus::Done, null);
+            }
+        }
+
+        $event->teamNotes()->create(['team_id' => $teams->firstOrFail()->id, 'user_id' => $assistant->id, 'body' => 'الفريق جاهز ومعه ملف المشروع.']);
+        $event->teamNotes()->create(['team_id' => $teams->last()?->id, 'user_id' => $assistant->id, 'body' => 'Still in the pit. The mentor will bring them.']);
     }
 
     /**
@@ -210,7 +244,7 @@ class DemoDataSeeder extends Seeder
         foreach ($event->awards()->get() as $index => $award) {
             $levels = array_keys($award->availableLevels($teamCount));
 
-            foreach (array_slice($this->ahp->evaluate($award)['rankings'], 0, count($levels)) as $position => $ranking) {
+            foreach (array_slice($this->rankings->evaluate($award)['rankings'], 0, count($levels)) as $position => $ranking) {
                 $award->awardAssignments()->create([
                     'team_id' => $ranking['team_id'],
                     'level' => (string) $levels[$position],

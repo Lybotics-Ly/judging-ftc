@@ -5,6 +5,7 @@ namespace App\Enums;
 enum UserRole: string
 {
     case Judge = 'judge';
+    case Assistant = 'assistant';
     case Admin = 'admin';
     case SuperAdmin = 'super_admin';
 
@@ -12,6 +13,7 @@ enum UserRole: string
     {
         return match ($this) {
             self::Judge => __('Judge'),
+            self::Assistant => __('Judging assistant'),
             self::Admin => __('Admin'),
             self::SuperAdmin => __('Super admin'),
         };
@@ -21,8 +23,8 @@ enum UserRole: string
     public function assignableRoles(): array
     {
         return match ($this) {
-            self::Judge => [],
-            self::Admin => [self::Judge],
+            self::Judge, self::Assistant => [],
+            self::Admin => [self::Judge, self::Assistant],
             self::SuperAdmin => self::cases(),
         };
     }

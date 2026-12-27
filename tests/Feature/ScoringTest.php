@@ -1,11 +1,14 @@
 <?php
 
 use App\Enums\EventStatus;
+use App\Enums\ScoreAction;
 use App\Models\Award;
 use App\Models\Criterion;
 use App\Models\Score;
+use App\Models\ScoreRevision;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\ScoreSheetService;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -66,15 +69,52 @@ test('a draft can be saved, changed, cleared and then submitted', function () {
     expect(Score::query()->whereNotNull('submitted_at')->pluck('score')->all())->toBe([0, 10]);
 });
 
-test('submitted scores can never be overwritten', function (bool $submit) {
+test('a draft never replaces submitted scores', function () {
     $data = judgingEvent();
     submitScores($data['judge'], $data['teams'][0], $data['criteria'], [5, 5]);
 
-    sync($data['judge'], [sheet($data, $data['teams'][0], [9, 9], $submit)])->assertJsonPath('results.0.status', 'rejected');
+    sync($data['judge'], [sheet($data, $data['teams'][0], [9, 9])])->assertJsonPath('results.0.status', 'rejected');
 
     expect(Score::query()->pluck('score')->all())->toBe([5, 5])
         ->and(Score::query()->whereNull('submitted_at')->count())->toBe(0);
-})->with([true, false]);
+});
+
+test('a judge can edit submitted scores and every version is recorded', function () {
+    $data = judgingEvent();
+    submitScores($data['judge'], $data['teams'][0], $data['criteria'], [5, 5]);
+
+    sync($data['judge'], [sheet($data, $data['teams'][0], [5, 9], submit: true)])->assertJsonPath('results.0.status', 'saved');
+    sync($data['judge'], [sheet($data, $data['teams'][0], [5, 9], submit: true)])->assertJsonPath('results.0.status', 'saved');
+
+    expect(Score::query()->whereNotNull('submitted_at')->pluck('score')->all())->toBe([5, 9])
+        ->and(ScoreRevision::query()->orderBy('id')->get()->map(fn (ScoreRevision $revision): array => [$revision->action, array_column($revision->scores, 'score'), $revision->changed_by])->all())
+        ->toBe([
+            [ScoreAction::Submitted, [5, 5], $data['judge']->id],
+            [ScoreAction::Edited, [5, 9], $data['judge']->id],
+        ]);
+});
+
+test('an edit is refused after the award is locked', function () {
+    $data = judgingEvent();
+    submitScores($data['judge'], $data['teams'][0], $data['criteria'], [5, 5]);
+    $data['award']->update(['is_locked' => true]);
+
+    sync($data['judge'], [sheet($data, $data['teams'][0], [9, 9], submit: true)])->assertJsonPath('results.0.status', 'rejected');
+
+    expect(Score::query()->pluck('score')->all())->toBe([5, 5]);
+});
+
+test('a judge edit made before an admin edit is a conflict', function () {
+    $data = judgingEvent();
+    [$first, $second] = array_column($data['criteria'], 'id');
+    submitScores($data['judge'], $data['teams'][0], $data['criteria'], [5, 5]);
+    app(ScoreSheetService::class)->edit(adminFor($data['event']), $data['award'], $data['teams'][0], $data['judge'], [$first => 8], []);
+
+    sync($data['judge'], [sheet($data, $data['teams'][0], [6, 5], submit: true, overrides: ['known' => [$first => [5], $second => [5]]])])
+        ->assertJsonPath('results.0.status', 'conflict');
+
+    expect(Score::query()->pluck('score')->all())->toBe([8, 5]);
+});
 
 test('repeating a submission that already arrived succeeds, even after the award is locked', function () {
     $data = judgingEvent();

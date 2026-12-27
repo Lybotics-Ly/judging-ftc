@@ -17,6 +17,12 @@ class EventPolicy
         return $user->isAdmin() && $user->canAccessEvent($event);
     }
 
+    public function coordinate(User $user, Event $event): bool
+    {
+        return $this->update($user, $event)
+            || ($user->isAssistant() && $event->is_active && $user->canAccessEvent($event));
+    }
+
     public function delete(User $user, Event $event): bool
     {
         return $user->isSuperAdmin();

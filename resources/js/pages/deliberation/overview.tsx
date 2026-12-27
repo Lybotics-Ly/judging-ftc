@@ -160,7 +160,9 @@ function AwardsTable({
                                 label={t('Judges')}
                                 className="text-end tabular-nums"
                             >
-                                {award.stats.judges}
+                                {award.is_chosen_from_other_awards
+                                    ? '–'
+                                    : award.stats.judges}
                             </TableCell>
                             <TableCell
                                 label={t('Completion')}
@@ -181,9 +183,13 @@ function AwardsTable({
                                     {award.top_teams.map((team) => (
                                         <div key={team.team_id}>
                                             {team.rank}. #{team.team_number}{' '}
-                                            <span className="text-muted-foreground">
-                                                {team.weighted_score.toFixed(4)}
-                                            </span>
+                                            {!award.is_chosen_from_other_awards && (
+                                                <span className="text-muted-foreground">
+                                                    {team.weighted_score.toFixed(
+                                                        4,
+                                                    )}
+                                                </span>
+                                            )}
                                         </div>
                                     ))}
                                 </div>

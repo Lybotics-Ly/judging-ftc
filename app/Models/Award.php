@@ -57,6 +57,12 @@ class Award extends Model
         return $this->hasMany(Score::class);
     }
 
+    /** @return HasMany<ScoreRevision, $this> */
+    public function scoreRevisions(): HasMany
+    {
+        return $this->hasMany(ScoreRevision::class);
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function judges(): BelongsToMany
     {
@@ -68,6 +74,15 @@ class Award extends Model
     public function awardAssignments(): HasMany
     {
         return $this->hasMany(AwardAssignment::class);
+    }
+
+    /**
+     * Inspire is chosen from the results of the other awards. It is only scored on its own if someone gives it criteria.
+     */
+    public function isChosenFromOtherAwards(): bool
+    {
+        return FtcAwardType::guess($this->code, $this->name) === FtcAwardType::Inspire
+            && $this->activeCriteria()->doesntExist();
     }
 
     public function canBeScored(): bool

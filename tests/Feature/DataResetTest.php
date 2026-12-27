@@ -41,7 +41,7 @@ test('a reset keeps only super admins and award templates', function () {
     expect(User::query()->pluck('id')->all())->toBe([$superAdmin->id])
         ->and(AwardTemplate::query()->count())->toBe($templates)
         ->and(array_sum(array_map(fn (string $model): int => $model::query()->withoutGlobalScopes()->count(), [Event::class, Team::class, Award::class, Score::class, AwardAssignment::class])))->toBe(0)
-        ->and(array_sum(array_map(fn (string $table): int => DB::table($table)->count(), ['criteria', 'event_user', 'event_team', 'award_judge'])))->toBe(0);
+        ->and(array_sum(array_map(fn (string $table): int => DB::table($table)->count(), ['criteria', 'event_user', 'event_team', 'award_judge', 'score_revisions', 'queue_entries', 'team_notes'])))->toBe(0);
 
     $this->artisan('demo:add')->assertSuccessful();
 });

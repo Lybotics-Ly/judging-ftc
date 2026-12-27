@@ -1,7 +1,10 @@
 import { router } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { InspireContenders } from '@/components/deliberation/inspire-contenders';
+import { ReturnedSheets } from '@/components/deliberation/returned-sheets';
 import { ScoreBreakdown } from '@/components/deliberation/score-breakdown';
+import { WinnerButtons } from '@/components/deliberation/winner-buttons';
 import { WinnerComments } from '@/components/deliberation/winner-comments';
 import { FilterSelect } from '@/components/filter-select';
 import { EmptyState, Page, Stat } from '@/components/page';
@@ -19,15 +22,13 @@ import {
 import { useFilters } from '@/hooks/use-filters';
 import { toastErrors } from '@/lib/feedback';
 import {
-    assign,
     exportRankings,
     finalize,
     index,
     lock,
-    unassign,
     unlock,
 } from '@/routes/deliberation';
-import type { DeliberationAward, Level, NamedOption, Ranking } from '@/types';
+import type { DeliberationAward, NamedOption, Ranking } from '@/types';
 import { formatList, t, tChoice } from '@/lib/i18n';
 
 const visitOptions = { preserveScroll: true, onError: toastErrors };
@@ -48,9 +49,15 @@ export default function Deliberation({
     return (
         <Page
             title={t('Rankings')}
-            description={t(
-                "Suggested order from the judges' weighted scores. The final decision is yours.",
-            )}
+            description={
+                award?.is_chosen_from_other_awards
+                    ? t(
+                          'Suggested order from the results of the other awards. The final decision is yours.',
+                      )
+                    : t(
+                          "Suggested order from the judges' weighted scores. The final decision is yours.",
+                      )
+            }
             actions={award && <AwardActions award={award} />}
         >
             <div className="grid gap-4 md:grid-cols-2">
@@ -102,9 +109,15 @@ function AwardActions({ award }: { award: DeliberationAward }) {
                 <ConfirmDialog
                     trigger={<Button>{t('Lock award')}</Button>}
                     title={t('Lock :name?', { name: t(award.name) })}
-                    description={t(
-                        'Judges can no longer score it, and its winners cannot change until you unlock it.',
-                    )}
+                    description={
+                        award.is_chosen_from_other_awards
+                            ? t(
+                                  'Its winners cannot change until you unlock it.',
+                              )
+                            : t(
+                                  'Judges can no longer score it, and its winners cannot change until you unlock it.',
+                              )
+                    }
                     confirmLabel={t('Lock award')}
                     onConfirm={() =>
                         router.post(lock(award.id), {}, visitOptions)
@@ -160,41 +173,46 @@ function AwardRankings({ award }: { award: DeliberationAward }) {
                 />
             </div>
             <AwardNotice award={award} />
+            <ReturnedSheets sheets={award.returned_sheets} />
             {award.weights_valid && award.rankings.length === 0 && (
                 <EmptyState title={t('No scores yet')}>
                     {t('Teams appear here after judges submit scores.')}
                 </EmptyState>
             )}
-            {award.rankings.length > 0 && (
-                <div className="overflow-hidden rounded-xl border">
-                    <Table stacked>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{t('Rank')}</TableHead>
-                                <TableHead>{t('Team')}</TableHead>
-                                <TableHead className="text-end">
-                                    {t('Score')}
-                                </TableHead>
-                                <TableHead>{t('Judge variance')}</TableHead>
-                                <TableHead className="text-end">
-                                    {t('Criteria scored')}
-                                </TableHead>
-                                <TableHead className="text-end">
-                                    {t('Winner')}
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {award.rankings.map((ranking) => (
-                                <RankingRow
-                                    key={ranking.team_id}
-                                    {...{ award, ranking }}
-                                />
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
+            {award.is_chosen_from_other_awards && (
+                <InspireContenders award={award} />
             )}
+            {!award.is_chosen_from_other_awards &&
+                award.rankings.length > 0 && (
+                    <div className="overflow-hidden rounded-xl border">
+                        <Table stacked>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t('Rank')}</TableHead>
+                                    <TableHead>{t('Team')}</TableHead>
+                                    <TableHead className="text-end">
+                                        {t('Score')}
+                                    </TableHead>
+                                    <TableHead>{t('Judge variance')}</TableHead>
+                                    <TableHead className="text-end">
+                                        {t('Criteria scored')}
+                                    </TableHead>
+                                    <TableHead className="text-end">
+                                        {t('Winner')}
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {award.rankings.map((ranking) => (
+                                    <RankingRow
+                                        key={ranking.team_id}
+                                        {...{ award, ranking }}
+                                    />
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                )}
             {award.winners.length > 0 && (
                 <WinnerComments key={award.id} award={award} />
             )}
@@ -260,13 +278,6 @@ function RankingRow({
     award: DeliberationAward;
     ranking: Ranking;
 }) {
-    const winner = award.winners.find(
-        (candidate) => candidate.team_id === ranking.team_id,
-    );
-    const winnerLabel = award.levels.find(
-        (level) => level.level === winner?.level,
-    )?.label;
-
     return (
         <TableRow>
             <TableCell label={t('Rank')} className="tabular-nums">
@@ -295,7 +306,7 @@ function RankingRow({
                 className="text-end whitespace-nowrap tabular-nums"
             >
                 {ranking.weighted_score.toFixed(4)}
-                <ScoreBreakdown ranking={ranking} />
+                <ScoreBreakdown award={award} ranking={ranking} />
             </TableCell>
             <TableCell label={t('Judge variance')}>
                 <ToneBadge
@@ -312,83 +323,9 @@ function RankingRow({
                 {ranking.completion}%
             </TableCell>
             <TableCell label={t('Winner')}>
-                {award.is_locked || award.is_finalized ? (
-                    <div className="text-end font-medium">
-                        {winnerLabel ?? '–'}
-                    </div>
-                ) : (
-                    <div className="flex justify-end gap-1">
-                        {award.levels
-                            .filter(
-                                ({ level, is_available }) =>
-                                    is_available || level === winner?.level,
-                            )
-                            .map((level) => (
-                                <PlaceButton
-                                    key={level.level}
-                                    {...{ award, ranking, level }}
-                                />
-                            ))}
-                    </div>
-                )}
+                <WinnerButtons award={award} ranking={ranking} />
             </TableCell>
         </TableRow>
-    );
-}
-
-function PlaceButton({
-    award,
-    ranking,
-    level: { level, label },
-}: {
-    award: DeliberationAward;
-    ranking: Ranking;
-    level: Level;
-}) {
-    const current = award.winners.find((winner) => winner.level === level);
-    const isAssigned = current?.team_id === ranking.team_id;
-
-    function change() {
-        if (isAssigned) {
-            router.delete(unassign({ award: award.id, level }), visitOptions);
-        } else {
-            router.post(
-                assign(award.id),
-                { team_id: ranking.team_id, level },
-                visitOptions,
-            );
-        }
-    }
-
-    const button = (
-        <Button
-            size="sm"
-            variant={isAssigned ? 'default' : 'outline'}
-            aria-pressed={isAssigned}
-            aria-label={t(':place, team :number', {
-                place: label,
-                number: ranking.team_number,
-            })}
-            onClick={current?.comment ? undefined : change}
-        >
-            {label}
-        </Button>
-    );
-
-    return current?.comment ? (
-        <ConfirmDialog
-            trigger={button}
-            title={t('Remove team :number as :place?', {
-                number: current.team_number,
-                place: label,
-            })}
-            description={t("Its Judges' Comment will be deleted.")}
-            confirmLabel={t('Remove team')}
-            destructive
-            onConfirm={change}
-        />
-    ) : (
-        button
     );
 }
 

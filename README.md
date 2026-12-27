@@ -18,18 +18,34 @@ Super admins can delete all events, teams, scores and other accounts under **Set
 
 ## Roles
 
-| Role        | Can do                                                                                                                |
-| ----------- | --------------------------------------------------------------------------------------------------------------------- |
-| Judge       | Score the awards they are assigned to                                                                                 |
-| Admin       | Manage the events they are added to, and judge accounts. Rankings and winners also need "Can deliberate" on the event |
-| Super admin | Everything                                                                                                            |
+| Role              | Can do                                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Judge             | Score the awards they are assigned to                                                                                                                |
+| Judging assistant | Run the judging queue of the events they are added to: rooms, teams and notes                                                                        |
+| Admin             | Manage the events they are added to, and judge and assistant accounts. Rankings, winners and changing scores also need "Can deliberate" on the event |
+| Super admin       | Everything                                                                                                                                           |
 
 ## Running an event
 
 1. A super admin creates the event and adds its people.
 2. Add awards from templates, then assign judges to them.
 3. Set the event status to **Judging**. Judges can only score in this status.
-4. Compare rankings, choose winners, then lock and finalize each award.
+4. Run the teams through the rooms on **Judging queue**.
+5. Compare rankings, choose winners, then lock and finalize each award.
+
+## Judging queue
+
+Set the number of rooms, then send teams in. A team is waiting, in a room, done or not here. A team that comes back after being marked "Not here" joins the end of the queue. The page refreshes every 10 seconds, so several people can run it together. It needs a connection.
+
+Notes on teams are visible to the assistants and admins of the event, not to judges.
+
+## Changing submitted scores
+
+Judges can edit submitted scores until the award is locked. On **Rankings > Details**, people who can deliberate can edit a judge's scores or send the sheet back with a note. A sheet that was sent back is not in the ranking until the judge submits again. The same dialog shows who changed what and when.
+
+## Inspire Award
+
+Judges do not score Inspire. The competition manual asks for a strong contender in a robot award (Control, Design, Innovate), a team award (Connect, Reach, Sustain) and Think, so **Rankings** orders teams by their best rank in each of the three. The panel still chooses the winners. Add it to an event with **Add awards from templates**. If the template gets criteria, it is scored like any other award.
 
 ## Exporting to FTC Live
 

@@ -97,6 +97,7 @@ class AwardController extends Controller
         return Inertia::render('awards/edit', [
             'award' => [
                 ...$award->only(['id', 'name', 'code', 'description', 'is_ranked', 'is_hierarchical', 'is_locked', 'is_finalized']),
+                'is_chosen_from_other_awards' => $award->isChosenFromOtherAwards(),
                 'event' => $event->only(['id', 'name']),
                 'template' => $award->awardTemplate?->only(['id', 'name']),
                 'judge_ids' => $award->judges()->pluck('users.id'),

@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 /**
  * @phpstan-type CriterionResult array{id: int, name: string, weight: float, max_score: int, average: float|null, contribution: float, high_variance: bool}
  * @phpstan-type JudgeResult array{id: int, name: string, scores: array<int, int>}
- * @phpstan-type Ranking array{team_id: int, team_number: int, team_name: string, is_rookie: bool, rank: int, is_tied: bool, weighted_score: float, completion: float, variance: string, criteria: list<CriterionResult>, judges: list<JudgeResult>}
+ * @phpstan-type Ranking array{team_id: int, team_number: int, team_name: string, is_rookie: bool, rank: int, is_tied: bool, weighted_score: float, completion: float, variance: string, criteria: list<CriterionResult>, judges: list<JudgeResult>, categories?: list<array{category: string, award: string, rank: int, score: float}>, other_win?: array{award: string, level: int}|null}
  * @phpstan-type Stats array{teams: int, judges: int, submitted: int, possible: int, completion: float}
  * @phpstan-type Evaluation array{weights_total: float, weights_valid: bool, stats: Stats, rankings: list<Ranking>}
  */

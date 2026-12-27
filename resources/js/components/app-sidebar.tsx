@@ -6,6 +6,7 @@ import {
     Files,
     LayoutGrid,
     ListChecks,
+    ListOrdered,
     Trophy,
     UserCog,
     Users,
@@ -27,6 +28,7 @@ import { index as awards } from '@/routes/awards';
 import { index as awardTemplates } from '@/routes/award-templates';
 import { index as deliberation, overview } from '@/routes/deliberation';
 import { index as events } from '@/routes/events';
+import { index as queue } from '@/routes/queue';
 import { index as scoring } from '@/routes/scoring';
 import { index as teams } from '@/routes/teams';
 import { index as users } from '@/routes/users';
@@ -34,6 +36,16 @@ import type { NavItem } from '@/types';
 import { t } from '@/lib/i18n';
 
 type NavGroup = { label: string; items: NavItem[] };
+
+const queueItem: NavItem = {
+    title: t('Judging queue'),
+    href: queue(),
+    icon: ListOrdered,
+};
+
+const assistantNavigation: NavGroup[] = [
+    { label: t('Judging'), items: [queueItem] },
+];
 
 const judgeNavigation: NavGroup[] = [
     {
@@ -48,6 +60,10 @@ const adminNavigation: NavGroup[] = [
     {
         label: t('Overview'),
         items: [{ title: t('Dashboard'), href: dashboard(), icon: LayoutGrid }],
+    },
+    {
+        label: t('Judging'),
+        items: [queueItem],
     },
     {
         label: t('Deliberation'),
@@ -84,8 +100,12 @@ const adminNavigation: NavGroup[] = [
 
 export function AppSidebar() {
     const { auth } = usePage().props;
-    const groups =
-        auth.user.role === 'judge' ? judgeNavigation : adminNavigation;
+    const groups = {
+        judge: judgeNavigation,
+        assistant: assistantNavigation,
+        admin: adminNavigation,
+        super_admin: adminNavigation,
+    }[auth.user.role];
 
     return (
         <Sidebar collapsible="icon" variant="inset">

@@ -48,9 +48,9 @@ export function EventPeople({
 }) {
     return (
         <FormSection
-            title={t('Judges and admins')}
+            title={t('People')}
             description={t(
-                'Judges must be here before you can assign them to awards. Admins only see the events they are added to.',
+                'Judges must be here before you can assign them to awards. Admins and judging assistants only see the events they are added to.',
             )}
         >
             <ul className="divide-y">
@@ -71,7 +71,7 @@ export function EventPeople({
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
-                            {person.role === 'judge' ? (
+                            {person.role === 'judge' && (
                                 <CheckboxField
                                     label={t('Can score')}
                                     checked={person.can_score}
@@ -86,7 +86,9 @@ export function EventPeople({
                                         )
                                     }
                                 />
-                            ) : (
+                            )}
+                            {(person.role === 'admin' ||
+                                person.role === 'super_admin') && (
                                 <CheckboxField
                                     label={t('Can deliberate')}
                                     checked={
@@ -119,9 +121,15 @@ export function EventPeople({
                                 title={t('Remove :name from this event?', {
                                     name: person.name,
                                 })}
-                                description={t(
-                                    'They lose their award assignments here. Scores they already submitted are kept.',
-                                )}
+                                description={
+                                    person.role === 'assistant'
+                                        ? t(
+                                              'They can no longer open the judging queue. Their notes are kept.',
+                                          )
+                                        : t(
+                                              'They lose their award assignments here. Scores they already submitted are kept.',
+                                          )
+                                }
                                 confirmLabel={t('Remove')}
                                 onConfirm={() =>
                                     router.delete(

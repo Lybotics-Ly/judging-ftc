@@ -34,6 +34,7 @@ class AddDemoData extends Command
         $this->line($password);
         $this->line('Admins: '.implode(', ', array_keys(DemoDataSeeder::ADMINS)));
         $this->line('Judges: '.implode(', ', array_keys(DemoDataSeeder::JUDGES)));
+        $this->line('Judging assistants: '.implode(', ', array_keys(DemoDataSeeder::ASSISTANTS)));
 
         return self::SUCCESS;
     }

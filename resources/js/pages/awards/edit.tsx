@@ -25,6 +25,7 @@ type EditableAward = {
     is_hierarchical: boolean;
     is_locked: boolean;
     is_finalized: boolean;
+    is_chosen_from_other_awards: boolean;
     event: NamedOption;
     template: NamedOption | null;
     judge_ids: number[];
@@ -87,82 +88,95 @@ export default function EditAward({
             }
         >
             <AwardForm award={award} canChangeStatus={can.deliberate} />
-            <FormSection
-                title={t('Judges')}
-                description={t(
-                    'Only judges who can score in this event are listed.',
-                )}
-            >
-                {judges.length === 0 && (
-                    <p className="text-sm text-muted-foreground">
-                        {t('This event has no judges yet.')}
-                    </p>
-                )}
-                <div className="grid gap-3 md:grid-cols-2">
-                    {judges.map((judge) => (
-                        <CheckboxField
-                            key={judge.id}
-                            label={judge.name}
-                            hint={judge.email}
-                            checked={award.judge_ids.includes(judge.id)}
-                            onChange={(assigned) =>
-                                router.put(
-                                    updateAssignments(award.event.id),
-                                    {
-                                        award_ids: [award.id],
-                                        judge_ids: [judge.id],
-                                        assigned,
-                                    },
-                                    {
-                                        preserveScroll: true,
-                                        preserveState: true,
-                                        onError: toastErrors,
-                                    },
-                                )
-                            }
-                        />
-                    ))}
-                </div>
-            </FormSection>
-            <FormSection title={t('Criteria')}>
-                <ul className="divide-y text-sm">
-                    {award.criteria.map((criterion) => (
-                        <li
-                            key={criterion.id}
-                            className="flex justify-between gap-4 py-2.5"
-                        >
-                            <div dir="auto">
-                                <div className="font-medium">
-                                    {t(criterion.name)}
-                                </div>
-                                <div className="text-muted-foreground">
-                                    {criterion.description &&
-                                        t(criterion.description)}
-                                </div>
-                            </div>
-                            <div className="shrink-0 text-end tabular-nums">
-                                {Number(criterion.weight)}%
-                                <div className="text-muted-foreground">
-                                    {t('max :max', {
-                                        max: criterion.max_score,
-                                    })}
-                                </div>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-                {award.template && (
-                    <p className="text-sm text-muted-foreground">
-                        {t('Criteria come from this template:')}{' '}
-                        <Link
-                            href={editTemplate(award.template.id)}
-                            className="text-foreground underline"
-                        >
-                            {t(award.template.name)}
-                        </Link>
-                    </p>
-                )}
-            </FormSection>
+            {award.is_chosen_from_other_awards ? (
+                <FormSection
+                    title={t('Chosen from the other awards')}
+                    description={t(
+                        'Judges do not score this award. Its page under Rankings shows the strongest teams across the other awards.',
+                    )}
+                >
+                    {null}
+                </FormSection>
+            ) : (
+                <>
+                    <FormSection
+                        title={t('Judges')}
+                        description={t(
+                            'Only judges who can score in this event are listed.',
+                        )}
+                    >
+                        {judges.length === 0 && (
+                            <p className="text-sm text-muted-foreground">
+                                {t('This event has no judges yet.')}
+                            </p>
+                        )}
+                        <div className="grid gap-3 md:grid-cols-2">
+                            {judges.map((judge) => (
+                                <CheckboxField
+                                    key={judge.id}
+                                    label={judge.name}
+                                    hint={judge.email}
+                                    checked={award.judge_ids.includes(judge.id)}
+                                    onChange={(assigned) =>
+                                        router.put(
+                                            updateAssignments(award.event.id),
+                                            {
+                                                award_ids: [award.id],
+                                                judge_ids: [judge.id],
+                                                assigned,
+                                            },
+                                            {
+                                                preserveScroll: true,
+                                                preserveState: true,
+                                                onError: toastErrors,
+                                            },
+                                        )
+                                    }
+                                />
+                            ))}
+                        </div>
+                    </FormSection>
+                    <FormSection title={t('Criteria')}>
+                        <ul className="divide-y text-sm">
+                            {award.criteria.map((criterion) => (
+                                <li
+                                    key={criterion.id}
+                                    className="flex justify-between gap-4 py-2.5"
+                                >
+                                    <div dir="auto">
+                                        <div className="font-medium">
+                                            {t(criterion.name)}
+                                        </div>
+                                        <div className="text-muted-foreground">
+                                            {criterion.description &&
+                                                t(criterion.description)}
+                                        </div>
+                                    </div>
+                                    <div className="shrink-0 text-end tabular-nums">
+                                        {Number(criterion.weight)}%
+                                        <div className="text-muted-foreground">
+                                            {t('max :max', {
+                                                max: criterion.max_score,
+                                            })}
+                                        </div>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                        {award.template && (
+                            <p className="text-sm text-muted-foreground">
+                                {t('Criteria come from this template:')}{' '}
+                                <Link
+                                    href={editTemplate(award.template.id)}
+                                    className="text-foreground underline"
+                                >
+                                    {t(award.template.name)}
+                                </Link>
+                            </p>
+                        )}
+                    </FormSection>
+                </>
+            )}
         </Page>
     );
 }

@@ -16,10 +16,20 @@ import { index } from '@/routes/scoring';
 import type { NamedOption, ScoringData } from '@/types';
 import { t, tChoice } from '@/lib/i18n';
 
-export default function Scoring({ generated_at, events, scores }: ScoringData) {
+export default function Scoring({
+    generated_at,
+    events,
+    scores,
+    notices,
+}: ScoringData) {
     const { auth } = usePage().props;
     const store = scoreStoreFor(auth.user.id);
-    const scoring = useScoreSheets(store, { generated_at, events, scores });
+    const scoring = useScoreSheets(store, {
+        generated_at,
+        events,
+        scores,
+        notices,
+    });
     const syncing = useScoreSync(
         store,
         auth.user.id,
@@ -74,7 +84,7 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
         <Page
             title={t('Score teams')}
             description={t(
-                'Save drafts as you go, then submit when a team is final.',
+                'Save drafts as you go, then submit. You can edit submitted scores until the award is locked.',
             )}
             actions={
                 sheets.length > 0 && (
@@ -104,7 +114,7 @@ export default function Scoring({ generated_at, events, scores }: ScoringData) {
                                 completeSheets.length,
                             )}
                             description={t(
-                                'Incomplete sheets are left as they are. You cannot change scores after you submit them.',
+                                'Incomplete sheets are left as they are. You can still edit submitted scores until the award is locked.',
                             )}
                             confirmLabel={t('Submit all')}
                             onConfirm={() => scoring.save(completeSheets, true)}

@@ -13,6 +13,16 @@ class FtcAwardTemplatesSeeder extends Seeder
      */
     public function run(): void
     {
+        AwardTemplate::create([
+            'name' => 'Inspire Award',
+            'code' => 'inspire',
+            'description' => 'Celebrates the strongest qualities of all the judged awards. The winner is a top contender in several of them and a role model for other teams.',
+            'judging_guidelines' => 'A contender must submit a portfolio, be strong in at least one robot award, one team award and the Think Award, be positive and inclusive, and be able to share its experience with the judges.',
+            'is_ranked' => true,
+            'is_hierarchical' => true,
+            'display_order' => 0,
+        ]);
+
         $control = AwardTemplate::create([
             'name' => 'Control Award',
             'code' => 'control',

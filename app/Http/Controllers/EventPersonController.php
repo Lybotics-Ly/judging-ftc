@@ -45,6 +45,8 @@ class EventPersonController extends Controller
     {
         Gate::authorize('update', $event);
 
+        abort_if($person->isAssistant(), 422);
+
         $data = $request->validate($person->isJudge()
             ? ['can_score' => ['required', 'boolean']]
             : ['can_deliberate' => ['required', 'boolean']]);

@@ -6,6 +6,7 @@ import { syncScores } from '@/lib/score-sync';
 import type { SyncOutcome } from '@/lib/score-sync';
 
 const RETRY_INTERVAL = 15_000;
+const REFRESH_INTERVAL = 60_000;
 
 export function useScoreSync(
     store: ScoreStore,
@@ -66,14 +67,18 @@ export function useScoreSync(
 
         const goOffline = () => setOutcome('offline');
         const onVisible = () =>
-            document.visibilityState === 'visible' && void sync();
+            document.visibilityState === 'visible' &&
+            navigator.onLine &&
+            reconnect();
         const goOnline = () => reconnect();
 
         window.addEventListener('online', goOnline);
         window.addEventListener('offline', goOffline);
         document.addEventListener('visibilitychange', onVisible);
+        const refreshTimer = setInterval(onVisible, REFRESH_INTERVAL);
 
         return () => {
+            clearInterval(refreshTimer);
             window.removeEventListener('online', goOnline);
             window.removeEventListener('offline', goOffline);
             document.removeEventListener('visibilitychange', onVisible);

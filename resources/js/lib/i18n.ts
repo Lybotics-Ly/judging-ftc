@@ -48,3 +48,12 @@ export function tChoice(
 export function formatList(items: string[]): string {
     return new Intl.ListFormat(locale).format(items);
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat(
+    locale === 'ar' ? 'ar-LY' : 'en-GB',
+    { dateStyle: 'medium', timeStyle: 'short', numberingSystem: 'latn' },
+);
+
+export function formatDateTime(value: string): string {
+    return dateTimeFormat.format(new Date(value));
+}
