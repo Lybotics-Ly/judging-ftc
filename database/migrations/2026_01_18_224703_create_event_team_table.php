@@ -91,7 +91,7 @@ return new class extends Migration
             });
 
             // Migrate data if we had any
-            if ($hasData && isset($teamEvents)) {
+            if ($hasData) {
                 foreach ($teamEvents as $team) {
                     DB::table('event_team')->insert([
                         'event_id' => $team->event_id,

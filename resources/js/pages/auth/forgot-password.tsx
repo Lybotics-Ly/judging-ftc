@@ -1,0 +1,83 @@
+import { Form, Head } from '@inertiajs/react';
+import InputError from '@/components/input-error';
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { login } from '@/routes';
+import { email } from '@/routes/password';
+import { t } from '@/lib/i18n';
+
+export default function ForgotPassword({ status }: { status?: string }) {
+    return (
+        <>
+            <Head title={t('Forgot password')} />
+
+            <div role="status">
+                {status && (
+                    <p className="mb-6 text-center text-sm font-medium text-emerald-800 dark:text-emerald-300">
+                        {status}
+                    </p>
+                )}
+            </div>
+
+            <div className="space-y-6">
+                <Form {...email.form()}>
+                    {({ processing, errors }) => (
+                        <>
+                            <div className="grid gap-2">
+                                <Label htmlFor="email">
+                                    {t('Email address')}
+                                </Label>
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    autoComplete="email"
+                                    autoFocus
+                                    aria-required
+                                    aria-invalid={
+                                        errors.email ? true : undefined
+                                    }
+                                    aria-describedby={
+                                        errors.email ? 'email-error' : undefined
+                                    }
+                                    placeholder="email@example.com"
+                                />
+
+                                <InputError
+                                    id="email-error"
+                                    message={errors.email}
+                                />
+                            </div>
+
+                            <div className="my-6 flex items-center justify-start">
+                                <Button
+                                    className="w-full"
+                                    disabled={processing}
+                                    data-test="email-password-reset-link-button"
+                                >
+                                    {processing && <Spinner />}
+                                    {t('Email password reset link')}
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </Form>
+
+                <div className="-my-3 text-center text-sm text-muted-foreground">
+                    <span>{t('Or, return to')}</span>{' '}
+                    <TextLink href={login()} className="inline-block py-3">
+                        {t('log in')}
+                    </TextLink>
+                </div>
+            </div>
+        </>
+    );
+}
+
+ForgotPassword.layout = {
+    title: t('Forgot password'),
+    description: t('Enter your email to receive a password reset link'),
+};

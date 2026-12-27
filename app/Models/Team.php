@@ -2,34 +2,20 @@
 
 namespace App\Models;
 
+use Database\Factories\TeamFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[Fillable(['team_number', 'team_name', 'school_organization', 'city', 'state_province', 'country', 'is_rookie'])]
 class Team extends Model
 {
-    /** @use HasFactory<\Database\Factories\TeamFactory> */
+    /** @use HasFactory<TeamFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'team_number',
-        'team_name',
-        'school_organization',
-        'city',
-        'state_province',
-        'country',
-        'is_rookie',
-    ];
-
-    protected function casts(): array
-    {
-        return [
-            'team_number' => 'integer',
-            'is_rookie' => 'boolean',
-        ];
-    }
-
+    /** @return BelongsToMany<Event, $this> */
     public function events(): BelongsToMany
     {
         return $this->belongsToMany(Event::class)
@@ -37,24 +23,24 @@ class Team extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<Score, $this> */
     public function scores(): HasMany
     {
         return $this->hasMany(Score::class);
     }
 
+    /** @return HasMany<AwardAssignment, $this> */
     public function awardAssignments(): HasMany
     {
         return $this->hasMany(AwardAssignment::class);
     }
 
-    /**
-     * Check if team is active for a specific event
-     */
-    public function isActiveForEvent(Event $event): bool
+    /** @return array<string, string> */
+    protected function casts(): array
     {
-        return $this->events()
-            ->where('event_id', $event->id)
-            ->wherePivot('is_active', true)
-            ->exists();
+        return [
+            'team_number' => 'integer',
+            'is_rookie' => 'boolean',
+        ];
     }
 }
