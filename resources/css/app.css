@@ -156,6 +156,18 @@
     }
 }
 
+@layer base {
+    input[type='number'] {
+        appearance: textfield;
+    }
+
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+        margin: 0;
+        appearance: none;
+    }
+}
+
 [lang='ar'] :is(.tracking-tight, .tracking-tighter):lang(ar) {
     letter-spacing: normal;
 }
