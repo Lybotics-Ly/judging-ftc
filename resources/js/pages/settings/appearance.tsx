@@ -10,8 +10,6 @@ export default function Appearance() {
         <>
             <Head title={t('Appearance settings')} />
 
-            <h1 className="sr-only">{t('Appearance settings')}</h1>
-
             <div className="space-y-6">
                 <Heading
                     variant="small"
@@ -20,7 +18,7 @@ export default function Appearance() {
                         'Choose the theme and language for this device',
                     )}
                 />
-                <AppearanceTabs />
+                <AppearanceTabs aria-label={t('Theme')} />
             </div>
 
             <div className="space-y-6">

@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FilterSelect } from '@/components/filter-select';
@@ -8,13 +8,16 @@ import { ScoreCard, ScoreTable } from '@/components/scoring/score-sheets';
 import { RefusedSheets, SyncStatus } from '@/components/scoring/sync-status';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { useScoreSheets } from '@/hooks/use-score-sheets';
 import { useScoreSync } from '@/hooks/use-score-sync';
 import { scoreStoreFor } from '@/lib/score-store';
 import { index } from '@/routes/scoring';
 import type { NamedOption, ScoringData } from '@/types';
 import { t, tChoice } from '@/lib/i18n';
+
+const selectedMode =
+    'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
+const tableQuery = '(min-width: 80rem)';
 
 export default function Scoring({
     generated_at,
@@ -36,7 +39,7 @@ export default function Scoring({
         scoring.waitingCount,
         generated_at,
     );
-    const isMobile = useIsMobile();
+    const hasRoomForTable = useHasRoomForTable();
     const { event, award, team, mode, sheets, select } = scoring;
     const awards = event?.awards ?? [];
     const teams = event?.teams ?? [];
@@ -91,6 +94,7 @@ export default function Scoring({
                     <>
                         <Button
                             variant="outline"
+                            className="grow sm:grow-0"
                             disabled={
                                 dirtySheets.length === 0 ||
                                 !dirtySheets.every(scoring.isValid)
@@ -103,7 +107,10 @@ export default function Scoring({
                         </Button>
                         <ConfirmDialog
                             trigger={
-                                <Button disabled={completeSheets.length === 0}>
+                                <Button
+                                    className="grow sm:grow-0"
+                                    disabled={completeSheets.length === 0}
+                                >
                                     {t('Submit all complete (:count)', {
                                         count: completeSheets.length,
                                     })}
@@ -129,19 +136,22 @@ export default function Scoring({
                 refusedCount={scoring.refused.length}
             />
             <RefusedSheets scoring={scoring} />
-            <div className="grid items-end gap-4 md:grid-cols-3">
-                <FilterSelect
-                    label={t('Event')}
-                    value={String(event?.id ?? '')}
-                    options={events.map(toOption)}
-                    onChange={(id) =>
-                        select({
-                            event: Number(id),
-                            award: null,
-                            team: null,
-                        })
-                    }
-                />
+            <div className="flex flex-wrap items-end gap-4">
+                <div className="w-full min-w-0 lg:w-auto lg:flex-1">
+                    <FilterSelect
+                        label={t('Event')}
+                        placeholder={t('Choose an event')}
+                        value={String(event?.id ?? '')}
+                        options={events.map(toOption)}
+                        onChange={(id) =>
+                            select({
+                                event: Number(id),
+                                award: null,
+                                team: null,
+                            })
+                        }
+                    />
+                </div>
                 <ToggleGroup
                     type="single"
                     variant="outline"
@@ -153,36 +163,40 @@ export default function Scoring({
                         select({ mode: value })
                     }
                 >
-                    <ToggleGroupItem value="award">
+                    <ToggleGroupItem value="award" className={selectedMode}>
                         {t('By award')}
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="team">
+                    <ToggleGroupItem value="team" className={selectedMode}>
                         {t('By team')}
                     </ToggleGroupItem>
                 </ToggleGroup>
-                {isByAward ? (
-                    <FilterSelect
-                        label={t('Award')}
-                        value={String(award?.id ?? '')}
-                        options={awards.map(toOption)}
-                        onChange={(id) => select({ award: Number(id) })}
-                    />
-                ) : (
-                    <FilterSelect
-                        label={t('Team')}
-                        value={String(team?.id ?? '')}
-                        options={teams.map((item) => ({
-                            value: String(item.id),
-                            label: `#${item.team_number} ${item.team_name}`,
-                        }))}
-                        onChange={(id) => select({ team: Number(id) })}
-                    />
-                )}
+                <div className="min-w-0 flex-1 basis-56 lg:basis-0">
+                    {isByAward ? (
+                        <FilterSelect
+                            label={t('Award')}
+                            placeholder={t('Choose an award')}
+                            value={String(award?.id ?? '')}
+                            options={awards.map(toOption)}
+                            onChange={(id) => select({ award: Number(id) })}
+                        />
+                    ) : (
+                        <FilterSelect
+                            label={t('Team')}
+                            placeholder={t('Choose a team')}
+                            value={String(team?.id ?? '')}
+                            options={teams.map((item) => ({
+                                value: String(item.id),
+                                label: `#${item.team_number} ${item.team_name}`,
+                            }))}
+                            onChange={(id) => select({ team: Number(id) })}
+                        />
+                    )}
+                </div>
             </div>
 
             {sheets.length > 0 && (
                 <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
+                    <div className="flex flex-wrap justify-between gap-x-4 text-sm">
                         <span>
                             {t(
                                 isByAward
@@ -205,7 +219,7 @@ export default function Scoring({
                         </span>
                     </div>
                     <progress
-                        className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+                        className="block h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
                         value={progress}
                         max={100}
                         aria-label={t('Submitted')}
@@ -235,10 +249,10 @@ export default function Scoring({
                 </EmptyState>
             )}
 
-            {sheets.length > 0 && isByAward && !isMobile ? (
+            {sheets.length > 0 && isByAward && hasRoomForTable ? (
                 <ScoreTable sheets={sheets} scoring={scoring} />
             ) : (
-                <div className="grid gap-4 xl:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     {sheets.map((sheet) => (
                         <ScoreCard
                             key={sheet.key}
@@ -250,6 +264,21 @@ export default function Scoring({
                 </div>
             )}
         </Page>
+    );
+}
+
+function subscribeToTableQuery(listener: () => void) {
+    const query = window.matchMedia(tableQuery);
+    query.addEventListener('change', listener);
+
+    return () => query.removeEventListener('change', listener);
+}
+
+function useHasRoomForTable(): boolean {
+    return useSyncExternalStore(
+        subscribeToTableQuery,
+        () => window.matchMedia(tableQuery).matches,
+        () => true,
     );
 }
 

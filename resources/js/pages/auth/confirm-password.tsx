@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { useRef } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,8 @@ import PasskeyVerify from '@/components/passkey-verify';
 import { t } from '@/lib/i18n';
 
 export default function ConfirmPassword() {
+    const passwordInput = useRef<HTMLInputElement>(null);
+
     return (
         <>
             <Head title={t('Confirm password')} />
@@ -27,20 +30,41 @@ export default function ConfirmPassword() {
                 separator={t('Or confirm with password')}
             />
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Form
+                {...store.form()}
+                resetOnSuccess={['password']}
+                onError={() => {
+                    passwordInput.current?.focus();
+                    passwordInput.current?.select();
+                }}
+            >
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
                             <Label htmlFor="password">{t('Password')}</Label>
                             <PasswordInput
+                                ref={passwordInput}
                                 id="password"
                                 name="password"
                                 placeholder={t('Password')}
                                 autoComplete="current-password"
+                                required
                                 autoFocus
+                                aria-invalid={
+                                    errors.password ? true : undefined
+                                }
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-error'
+                                        : undefined
+                                }
                             />
 
-                            <InputError message={errors.password} />
+                            <InputError
+                                id="password-error"
+                                role="alert"
+                                message={errors.password}
+                            />
                         </div>
 
                         <div className="flex items-center">

@@ -1,3 +1,4 @@
+import { InvalidDomainError } from '@laravel/passkeys';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/lib/i18n';
+import { technicalPasskeyError } from '@/lib/passkey-errors';
 
 type Props = {
     onSuccess: () => void;
@@ -30,17 +32,21 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             { pattern: /Windows/, name: 'Windows' },
         ].find(({ pattern }) => pattern.test(ua))?.name;
 
-        return [browser, os].filter(Boolean).join(' on ') || '';
+        return browser && os
+            ? t(':browser on :device', { browser, device: os })
+            : (browser ?? os ?? '');
     });
 
     const [showForm, setShowForm] = useState(false);
-    const { register, isLoading, error, isSupported } = usePasskeyRegister({
-        onSuccess: () => {
-            setName('');
-            setShowForm(false);
-            onSuccess();
-        },
-    });
+    const [hasOpenedForm, setHasOpenedForm] = useState(false);
+    const { register, isLoading, error, errorInstance, isSupported } =
+        usePasskeyRegister({
+            onSuccess: () => {
+                setName('');
+                setShowForm(false);
+                onSuccess();
+            },
+        });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -50,6 +56,18 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
         }
 
         await register(name);
+    };
+
+    const errorMessage =
+        error &&
+        (errorInstance instanceof InvalidDomainError ||
+        technicalPasskeyError.test(error)
+            ? t('Unable to add passkey. Please try again.')
+            : t(error));
+
+    const handleOpen = () => {
+        setShowForm(true);
+        setHasOpenedForm(true);
     };
 
     const handleCancel = () => {
@@ -67,7 +85,11 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
 
     if (!showForm) {
         return (
-            <Button variant="outline" onClick={() => setShowForm(true)}>
+            <Button
+                variant="outline"
+                onClick={handleOpen}
+                autoFocus={hasOpenedForm}
+            >
                 {t('Add passkey')}
             </Button>
         );
@@ -86,17 +108,29 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t('e.g., MacBook Pro, iPhone')}
-                    className="mt-1 block w-full border-foreground/20"
+                    dir={name ? 'auto' : undefined}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={
+                        error
+                            ? 'passkey-name-hint passkey-name-error'
+                            : 'passkey-name-hint'
+                    }
                     autoFocus
                 />
-                <p className="text-xs text-muted-foreground">
+                <p
+                    id="passkey-name-hint"
+                    className="text-xs text-muted-foreground"
+                >
                     {t('A name helps you identify this passkey later.')}
                 </p>
+                <InputError
+                    id="passkey-name-error"
+                    role="alert"
+                    message={errorMessage ?? undefined}
+                />
             </div>
 
-            {error && <InputError message={error} />}
-
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={isLoading || !name.trim()}>
                     {isLoading ? t('Registering...') : t('Register passkey')}
                 </Button>

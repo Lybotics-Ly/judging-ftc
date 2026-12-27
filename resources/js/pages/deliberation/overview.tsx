@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { Download, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
 import { FtcLiveExport } from '@/components/deliberation/ftc-live-export';
 import { FilterSelect } from '@/components/filter-select';
 import { EmptyState, Page, Stat } from '@/components/page';
@@ -36,13 +37,7 @@ export default function Overview({
                 selection.event !== null &&
                 awards.length > 0 && (
                     <>
-                        <Button
-                            variant="outline"
-                            onClick={() => router.reload()}
-                        >
-                            <RefreshCw />
-                            {t('Refresh')}
-                        </Button>
+                        <RefreshButton />
                         <Button variant="outline" asChild>
                             <a href={exportOverview.url(selection.event)}>
                                 <Download />
@@ -71,11 +66,17 @@ export default function Overview({
             {awards.length === 0 ? (
                 <EmptyState
                     title={
-                        selection.event === null
-                            ? t('Choose an event')
-                            : t('No awards in this event')
+                        events.length === 0
+                            ? t('You have no events to deliberate')
+                            : selection.event === null
+                              ? t('Choose an event')
+                              : t('No awards in this event')
                     }
                 >
+                    {events.length === 0 &&
+                        t(
+                            'A super admin has to give you deliberation access to an event.',
+                        )}
                     {selection.event !== null &&
                         t('Add awards from templates on the event page.')}
                 </EmptyState>
@@ -112,6 +113,34 @@ export default function Overview({
     );
 }
 
+function RefreshButton() {
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const refresh = () => {
+        if (isRefreshing) {
+            return;
+        }
+
+        router.reload({
+            onStart: () => setIsRefreshing(true),
+            onFinish: () => setIsRefreshing(false),
+        });
+    };
+
+    return (
+        <Button
+            variant="outline"
+            className="aria-disabled:opacity-50"
+            aria-busy={isRefreshing}
+            aria-disabled={isRefreshing}
+            onClick={refresh}
+        >
+            <RefreshCw className={isRefreshing ? 'animate-spin' : undefined} />
+            {t('Refresh')}
+        </Button>
+    );
+}
+
 function AwardsTable({
     event,
     awards,
@@ -121,7 +150,7 @@ function AwardsTable({
 }) {
     return (
         <div className="overflow-hidden rounded-xl border">
-            <Table stacked>
+            <Table stacked className="lg:max-xl:[&_:is(th,td)]:px-2">
                 <TableHeader>
                     <TableRow>
                         <TableHead>{t('Award')}</TableHead>
@@ -134,14 +163,19 @@ function AwardsTable({
                         </TableHead>
                         <TableHead>{t('Top ranked')}</TableHead>
                         <TableHead>{t('Winners')}</TableHead>
-                        <TableHead />
+                        <TableHead>
+                            <span className="sr-only">{t('Actions')}</span>
+                        </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {awards.map((award) => (
                         <TableRow key={award.id}>
-                            <TableCell>
-                                <div className="font-medium" dir="auto">
+                            <TableCell className="xl:min-w-36">
+                                <div
+                                    className="font-medium wrap-anywhere"
+                                    dir="auto"
+                                >
                                     {t(award.name)}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
@@ -174,17 +208,21 @@ function AwardsTable({
                                 label={t('Top ranked')}
                                 className="whitespace-nowrap tabular-nums"
                             >
-                                <div>
+                                <div className="max-lg:ms-auto max-lg:text-end">
+                                    {award.weights_valid &&
+                                        award.top_teams.length === 0 &&
+                                        '–'}
                                     {!award.weights_valid && (
-                                        <span className="text-destructive">
+                                        <span className="text-destructive-foreground">
                                             {t('Weights are not 100%')}
                                         </span>
                                     )}
                                     {award.top_teams.map((team) => (
                                         <div key={team.team_id}>
-                                            {team.rank}. #{team.team_number}{' '}
+                                            {team.rank}.{' '}
+                                            <bdi>#{team.team_number}</bdi>{' '}
                                             {!award.is_chosen_from_other_awards && (
-                                                <span className="text-muted-foreground">
+                                                <span className="ms-1 text-muted-foreground">
                                                     {team.weighted_score.toFixed(
                                                         4,
                                                     )}
@@ -195,7 +233,7 @@ function AwardsTable({
                                 </div>
                             </TableCell>
                             <TableCell label={t('Winners')}>
-                                <div>
+                                <div className="max-lg:ms-auto max-lg:text-end">
                                     {award.levels.map(({ level, label }) => {
                                         const winner = award.winners.find(
                                             (candidate) =>
@@ -213,7 +251,7 @@ function AwardsTable({
                                                             #
                                                             {winner.team_number}
                                                         </bdi>{' '}
-                                                        <bdi>
+                                                        <bdi className="wrap-anywhere">
                                                             {winner.team_name}
                                                         </bdi>
                                                     </>
@@ -231,6 +269,7 @@ function AwardsTable({
                                         href={index({
                                             query: { event, award: award.id },
                                         })}
+                                        aria-label={`${t('Rankings')}: ${t(award.name)}`}
                                     >
                                         {t('Rankings')}
                                     </Link>

@@ -50,52 +50,63 @@ export function EventAwards({
                 'Awards are copied from templates with their judging criteria.',
             )}
         >
-            <ul className="divide-y">
-                {awards.map((award) => (
-                    <li
-                        key={award.id}
-                        className="flex items-center justify-between gap-4 py-2.5 text-sm"
-                    >
-                        <div>
-                            <Link
-                                href={edit(award.id)}
-                                className="font-medium hover:underline"
-                            >
-                                <bdi>{t(award.name)}</bdi>
-                            </Link>
-                            <div className="text-muted-foreground">
-                                {award.is_chosen_from_other_awards
-                                    ? t('Chosen from the other awards')
-                                    : formatList([
-                                          tChoice(
-                                              ':count criterion|:count criteria',
-                                              award.criteria_count,
-                                          ),
-                                          tChoice(
-                                              ':count judge|:count judges',
-                                              award.judges_count,
-                                          ),
-                                      ])}
+            {awards.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                    {t('This event has no awards')}
+                </p>
+            ) : (
+                <ul className="divide-y">
+                    {awards.map((award) => (
+                        <li
+                            key={award.id}
+                            className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                        >
+                            <div className="min-w-0 wrap-anywhere">
+                                <Link
+                                    href={edit(award.id)}
+                                    className="relative font-medium hover:underline pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5"
+                                >
+                                    <bdi>{t(award.name)}</bdi>
+                                </Link>
+                                <div className="text-muted-foreground">
+                                    {award.is_chosen_from_other_awards
+                                        ? t('Chosen from the other awards')
+                                        : formatList([
+                                              tChoice(
+                                                  ':count criterion|:count criteria',
+                                                  award.criteria_count,
+                                              ),
+                                              tChoice(
+                                                  ':count judge|:count judges',
+                                                  award.judges_count,
+                                              ),
+                                          ])}
+                                </div>
                             </div>
-                        </div>
-                        <ToneBadge tone={awardStatusTone[award.status]}>
-                            {t(award.status)}
-                        </ToneBadge>
-                    </li>
-                ))}
-            </ul>
-            <div className="flex flex-wrap gap-2">
-                {awards.length > 0 && (
-                    <Button variant="outline" asChild>
-                        <Link href={editAssignments(eventId)}>
-                            {t('Assign judges to awards')}
-                        </Link>
-                    </Button>
-                )}
-                {templates.length > 0 && (
-                    <AddAwardsDialog eventId={eventId} templates={templates} />
-                )}
-            </div>
+                            <ToneBadge tone={awardStatusTone[award.status]}>
+                                {t(award.status)}
+                            </ToneBadge>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {(awards.length > 0 || templates.length > 0) && (
+                <div className="flex flex-wrap gap-2">
+                    {awards.length > 0 && (
+                        <Button variant="outline" asChild>
+                            <Link href={editAssignments(eventId)}>
+                                {t('Assign judges to awards')}
+                            </Link>
+                        </Button>
+                    )}
+                    {templates.length > 0 && (
+                        <AddAwardsDialog
+                            eventId={eventId}
+                            templates={templates}
+                        />
+                    )}
+                </div>
+            )}
         </FormSection>
     );
 }
@@ -108,6 +119,7 @@ function AddAwardsDialog({
     templates: TemplateOption[];
 }) {
     const [isOpen, setIsOpen] = useState(false);
+    const [isAdding, setIsAdding] = useState(false);
     const [excluded, setExcluded] = useState<number[]>([]);
     const selected = templates.filter(({ id }) => !excluded.includes(id));
 
@@ -117,8 +129,10 @@ function AddAwardsDialog({
             { template_ids: selected.map(({ id }) => id) },
             {
                 preserveScroll: true,
+                onStart: () => setIsAdding(true),
                 onSuccess: () => setIsOpen(false),
                 onError: toastErrors,
+                onFinish: () => setIsAdding(false),
             },
         );
 
@@ -127,7 +141,7 @@ function AddAwardsDialog({
             <DialogTrigger asChild>
                 <Button>{t('Add awards from templates')}</Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{t('Add awards from templates')}</DialogTitle>
                     <DialogDescription>
@@ -138,6 +152,7 @@ function AddAwardsDialog({
                     {templates.map((template) => (
                         <CheckboxField
                             key={template.id}
+                            className="wrap-anywhere"
                             label={t(template.name)}
                             hint={
                                 template.description
@@ -158,7 +173,10 @@ function AddAwardsDialog({
                     ))}
                 </div>
                 <DialogFooter>
-                    <Button disabled={selected.length === 0} onClick={add}>
+                    <Button
+                        disabled={selected.length === 0 || isAdding}
+                        onClick={add}
+                    >
                         {tChoice(
                             'Add :count award|Add :count awards',
                             selected.length,

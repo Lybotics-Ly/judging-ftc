@@ -8,7 +8,7 @@ export function ReturnedSheets({ sheets }: { sheets: ReturnedSheet[] }) {
     }
 
     return (
-        <Alert>
+        <Alert role="status">
             <AlertTitle>{t('Sent back, waiting for the judge')}</AlertTitle>
             <AlertDescription>
                 <p>
@@ -16,7 +16,7 @@ export function ReturnedSheets({ sheets }: { sheets: ReturnedSheet[] }) {
                         'These scores are not in the ranking until the judge submits again.',
                     )}
                 </p>
-                <ul>
+                <ul className="min-w-0 space-y-1 wrap-anywhere">
                     {sheets.map((sheet) => (
                         <li key={sheet.id}>
                             <bdi>#{sheet.team_number}</bdi> ·{' '}

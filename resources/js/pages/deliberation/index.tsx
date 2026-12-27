@@ -1,8 +1,10 @@
 import { router } from '@inertiajs/react';
 import { Download } from 'lucide-react';
+import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { InspireContenders } from '@/components/deliberation/inspire-contenders';
 import { ReturnedSheets } from '@/components/deliberation/returned-sheets';
+import { RankValue } from '@/components/deliberation/rank-value';
 import { ScoreBreakdown } from '@/components/deliberation/score-breakdown';
 import { WinnerButtons } from '@/components/deliberation/winner-buttons';
 import { WinnerComments } from '@/components/deliberation/winner-comments';
@@ -63,25 +65,21 @@ export default function Deliberation({
             <div className="grid gap-4 md:grid-cols-2">
                 <FilterSelect
                     label={t('Event')}
+                    placeholder={t('Choose an event')}
                     value={String(selection.event ?? '')}
                     options={events.map(toOption)}
                     onChange={(event) => select({ event, award: null })}
                 />
                 <FilterSelect
                     label={t('Award')}
+                    placeholder={t('Choose an award')}
                     value={String(selection.award ?? '')}
                     options={awards.map(toOption)}
                     onChange={(value) => select({ award: value })}
                 />
             </div>
             {award === null ? (
-                <EmptyState
-                    title={
-                        events.length === 0
-                            ? t('You have no events to deliberate')
-                            : t('Choose an event and an award')
-                    }
-                >
+                <EmptyState title={emptyTitle({ events, awards, selection })}>
                     {events.length === 0 &&
                         t(
                             'A super admin has to give you deliberation access to an event.',
@@ -95,6 +93,18 @@ export default function Deliberation({
 }
 
 function AwardActions({ award }: { award: DeliberationAward }) {
+    const [isPending, setIsPending] = useState(false);
+    const send = (action: { url: string; method: 'post' }) =>
+        router.post(
+            action,
+            {},
+            {
+                ...visitOptions,
+                onStart: () => setIsPending(true),
+                onFinish: () => setIsPending(false),
+            },
+        );
+
     return (
         <>
             {award.rankings.length > 0 && (
@@ -107,7 +117,9 @@ function AwardActions({ award }: { award: DeliberationAward }) {
             )}
             {!award.is_locked && !award.is_finalized && (
                 <ConfirmDialog
-                    trigger={<Button>{t('Lock award')}</Button>}
+                    trigger={
+                        <Button disabled={isPending}>{t('Lock award')}</Button>
+                    }
                     title={t('Lock :name?', { name: t(award.name) })}
                     description={
                         award.is_chosen_from_other_awards
@@ -119,23 +131,24 @@ function AwardActions({ award }: { award: DeliberationAward }) {
                               )
                     }
                     confirmLabel={t('Lock award')}
-                    onConfirm={() =>
-                        router.post(lock(award.id), {}, visitOptions)
-                    }
+                    onConfirm={() => send(lock(award.id))}
                 />
             )}
             {award.is_locked && !award.is_finalized && (
                 <>
                     <Button
                         variant="outline"
-                        onClick={() =>
-                            router.post(unlock(award.id), {}, visitOptions)
-                        }
+                        disabled={isPending}
+                        onClick={() => send(unlock(award.id))}
                     >
                         {t('Unlock award')}
                     </Button>
                     <ConfirmDialog
-                        trigger={<Button>{t('Finalize award')}</Button>}
+                        trigger={
+                            <Button disabled={isPending}>
+                                {t('Finalize award')}
+                            </Button>
+                        }
                         title={t('Finalize :name?', { name: t(award.name) })}
                         description={
                             award.winners.length === 0
@@ -147,9 +160,7 @@ function AwardActions({ award }: { award: DeliberationAward }) {
                                   )
                         }
                         confirmLabel={t('Finalize award')}
-                        onConfirm={() =>
-                            router.post(finalize(award.id), {}, visitOptions)
-                        }
+                        onConfirm={() => send(finalize(award.id))}
                     />
                 </>
             )}
@@ -261,7 +272,7 @@ function AwardNotice({ award }: { award: DeliberationAward }) {
     ].filter((notice) => notice !== false);
 
     return notices.length === 0 ? null : (
-        <Alert>
+        <Alert role="status">
             <AlertDescription>
                 {notices.map((notice) => (
                     <p key={notice}>{notice}</p>
@@ -280,13 +291,8 @@ function RankingRow({
 }) {
     return (
         <TableRow>
-            <TableCell label={t('Rank')} className="tabular-nums">
-                {ranking.rank}
-                {ranking.is_tied && (
-                    <span className="ms-2 text-xs text-muted-foreground">
-                        {t('tied')}
-                    </span>
-                )}
+            <TableCell label={t('Rank')}>
+                <RankValue ranking={ranking} />
             </TableCell>
             <TableCell>
                 <div className="font-medium tabular-nums">
@@ -305,8 +311,10 @@ function RankingRow({
                 label={t('Score')}
                 className="text-end whitespace-nowrap tabular-nums"
             >
-                {ranking.weighted_score.toFixed(4)}
-                <ScoreBreakdown award={award} ranking={ranking} />
+                <div className="inline-flex items-center gap-1">
+                    {ranking.weighted_score.toFixed(4)}
+                    <ScoreBreakdown award={award} ranking={ranking} />
+                </div>
             </TableCell>
             <TableCell label={t('Judge variance')}>
                 <ToneBadge
@@ -327,6 +335,28 @@ function RankingRow({
             </TableCell>
         </TableRow>
     );
+}
+
+function emptyTitle({
+    events,
+    awards,
+    selection,
+}: {
+    events: NamedOption[];
+    awards: NamedOption[];
+    selection: { event: number | null };
+}): string {
+    if (events.length === 0) {
+        return t('You have no events to deliberate');
+    }
+
+    if (selection.event === null) {
+        return t('Choose an event and an award');
+    }
+
+    return awards.length === 0
+        ? t('This event has no awards')
+        : t('Choose an award');
 }
 
 function toOption({ id, name }: NamedOption) {

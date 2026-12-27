@@ -3,7 +3,7 @@ import type { ScoreHistoryEntry } from '@/types';
 
 export function ScoreHistory({ entries }: { entries: ScoreHistoryEntry[] }) {
     return (
-        <section className="space-y-2">
+        <section className="min-w-0 space-y-2">
             <h3 className="text-sm font-medium">{t('Score history')}</h3>
             {entries.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
@@ -14,7 +14,7 @@ export function ScoreHistory({ entries }: { entries: ScoreHistoryEntry[] }) {
                     {entries.map((entry) => (
                         <li key={entry.id} className="space-y-1 px-3 py-2.5">
                             <div className="flex flex-wrap justify-between gap-x-4">
-                                <span className="font-medium">
+                                <span className="font-medium wrap-anywhere">
                                     {summary(entry)}
                                 </span>
                                 <time
@@ -39,7 +39,7 @@ export function ScoreHistory({ entries }: { entries: ScoreHistoryEntry[] }) {
                             )}
                             {entry.note && (
                                 <p
-                                    className="break-words text-muted-foreground"
+                                    className="wrap-anywhere text-muted-foreground"
                                     dir="auto"
                                 >
                                     {entry.note}

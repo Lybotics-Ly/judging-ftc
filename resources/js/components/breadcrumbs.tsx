@@ -8,6 +8,7 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function Breadcrumbs({
@@ -15,6 +16,8 @@ export function Breadcrumbs({
 }: {
     breadcrumbs: BreadcrumbItemType[];
 }) {
+    const { isCurrentUrl } = useCurrentUrl();
+
     return (
         <>
             {breadcrumbs.length > 0 && (
@@ -26,7 +29,7 @@ export function Breadcrumbs({
                             return (
                                 <Fragment key={index}>
                                     <BreadcrumbItem>
-                                        {isLast ? (
+                                        {isLast && isCurrentUrl(item.href) ? (
                                             <BreadcrumbPage>
                                                 {item.title}
                                             </BreadcrumbPage>

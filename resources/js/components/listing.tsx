@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ export function SearchBox({
         >
             <Input
                 type="search"
-                dir="auto"
+                dir={text === '' ? undefined : 'auto'}
                 aria-label={placeholder}
                 placeholder={placeholder}
                 value={text}
@@ -76,7 +76,7 @@ export function SortableHead({
         >
             <button
                 type="button"
-                className="inline-flex items-center gap-1 hover:text-foreground pointer-coarse:min-h-11"
+                className="inline-flex min-h-6 items-center gap-1 hover:text-foreground pointer-coarse:min-h-11"
                 onClick={() =>
                     onSort({
                         sort: column,
@@ -88,7 +88,11 @@ export function SortableHead({
                 }
             >
                 {children}
-                {isActive && <Arrow className="size-3.5" />}
+                {isActive ? (
+                    <Arrow className="size-3.5" />
+                ) : (
+                    <ChevronsUpDown className="size-3.5 opacity-60" />
+                )}
             </button>
         </TableHead>
     );
@@ -114,14 +118,22 @@ export function PaginationLinks({ page }: { page: Paginated<unknown> }) {
             <div className="flex gap-2">
                 {page.prev_page_url && (
                     <Button variant="outline" asChild>
-                        <Link href={page.prev_page_url} preserveScroll>
+                        <Link
+                            href={page.prev_page_url}
+                            preserveScroll
+                            preserveState
+                        >
                             {t('Previous')}
                         </Link>
                     </Button>
                 )}
                 {page.next_page_url && (
                     <Button variant="outline" asChild>
-                        <Link href={page.next_page_url} preserveScroll>
+                        <Link
+                            href={page.next_page_url}
+                            preserveScroll
+                            preserveState
+                        >
                             {t('Next')}
                         </Link>
                     </Button>

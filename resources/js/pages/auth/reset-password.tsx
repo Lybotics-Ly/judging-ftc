@@ -34,12 +34,16 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 name="email"
                                 autoComplete="email"
                                 value={email}
-                                className="mt-1 block w-full"
+                                className="bg-muted"
                                 readOnly
+                                aria-invalid={!!errors.email}
+                                aria-describedby={
+                                    errors.email ? 'email-error' : undefined
+                                }
                             />
                             <InputError
+                                id="email-error"
                                 message={errors.email}
-                                className="mt-2"
                             />
                         </div>
 
@@ -48,13 +52,22 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             <PasswordInput
                                 id="password"
                                 name="password"
+                                required
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
                                 autoFocus
                                 placeholder={t('Password')}
                                 passwordrules={passwordRules}
+                                aria-invalid={!!errors.password}
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-error'
+                                        : undefined
+                                }
                             />
-                            <InputError message={errors.password} />
+                            <InputError
+                                id="password-error"
+                                message={errors.password}
+                            />
                         </div>
 
                         <div className="grid gap-2">
@@ -64,14 +77,20 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
+                                required
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
                                 placeholder={t('Confirm password')}
                                 passwordrules={passwordRules}
+                                aria-invalid={!!errors.password_confirmation}
+                                aria-describedby={
+                                    errors.password_confirmation
+                                        ? 'password_confirmation-error'
+                                        : undefined
+                                }
                             />
                             <InputError
+                                id="password_confirmation-error"
                                 message={errors.password_confirmation}
-                                className="mt-2"
                             />
                         </div>
 

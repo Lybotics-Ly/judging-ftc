@@ -31,6 +31,7 @@ export default function ManageTwoFactor(props: Props) {
         errors,
     } = useTwoFactorAuth();
     const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
+    const sectionRef = useRef<HTMLDivElement>(null);
     const prevTwoFactorEnabled = useRef(twoFactorEnabled);
 
     useEffect(() => {
@@ -46,7 +47,7 @@ export default function ManageTwoFactor(props: Props) {
     }
 
     return (
-        <div className="space-y-6">
+        <div ref={sectionRef} tabIndex={-1} className="space-y-6 outline-none">
             <Heading
                 variant="small"
                 title={t('Two-factor authentication')}
@@ -62,19 +63,20 @@ export default function ManageTwoFactor(props: Props) {
                         )}
                     </p>
 
-                    <div className="relative inline">
-                        <Form {...disable.form()}>
-                            {({ processing }) => (
-                                <Button
-                                    variant="destructive"
-                                    type="submit"
-                                    disabled={processing}
-                                >
-                                    {t('Disable 2FA')}
-                                </Button>
-                            )}
-                        </Form>
-                    </div>
+                    <Form
+                        {...disable.form()}
+                        options={{ preserveScroll: true }}
+                    >
+                        {({ processing }) => (
+                            <Button
+                                variant="destructive"
+                                type="submit"
+                                disabled={processing}
+                            >
+                                {t('Disable 2FA')}
+                            </Button>
+                        )}
+                    </Form>
 
                     <TwoFactorRecoveryCodes
                         recoveryCodesList={recoveryCodesList}
@@ -99,6 +101,7 @@ export default function ManageTwoFactor(props: Props) {
                         ) : (
                             <Form
                                 {...enable.form()}
+                                options={{ preserveScroll: true }}
                                 onSuccess={() => setShowSetupModal(true)}
                             >
                                 {({ processing }) => (
@@ -115,6 +118,10 @@ export default function ManageTwoFactor(props: Props) {
             <TwoFactorSetupModal
                 isOpen={showSetupModal}
                 onClose={() => setShowSetupModal(false)}
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    sectionRef.current?.focus({ preventScroll: true });
+                }}
                 requiresConfirmation={requiresConfirmation}
                 twoFactorEnabled={twoFactorEnabled}
                 qrCodeSvg={qrCodeSvg}

@@ -1,5 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { destroy, edit } from '@/routes/data';
 import { t } from '@/lib/i18n';
 
@@ -26,15 +27,13 @@ export default function Data({ counts }: { counts: Counts }) {
         <>
             <Head title={t('Reset data')} />
 
-            <h1 className="sr-only">{t('Reset data')}</h1>
-
             <div className="space-y-6">
                 <Heading
                     variant="small"
                     title={t('Reset data')}
                     description={t('Start again with an empty app')}
                 />
-                <dl className="grid grid-cols-3 gap-4">
+                <dl className="grid gap-2 sm:grid-cols-3 sm:gap-4">
                     <Count label={t('Events')} value={counts.events} />
                     <Count label={t('Teams')} value={counts.teams} />
                     <Count
@@ -46,7 +45,7 @@ export default function Data({ counts }: { counts: Counts }) {
                     <p>
                         <strong className="font-medium">{t('Deleted:')}</strong>{' '}
                         {t(
-                            'all events, teams, awards, scores, winners and comments, and every judge and admin account.',
+                            'all events, teams, awards, scores, winners and comments, and every judge, assistant and admin account.',
                         )}
                     </p>
                     <p>
@@ -62,15 +61,18 @@ export default function Data({ counts }: { counts: Counts }) {
 
 function Count({ label, value }: { label: string; value: number }) {
     return (
-        <div className="flex flex-col justify-between rounded-lg border p-3">
+        <div className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 sm:flex-col sm:items-stretch sm:gap-1">
             <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+            <dd className="text-xl font-semibold tabular-nums sm:text-2xl">
+                {value}
+            </dd>
         </div>
     );
 }
 
 function ResetDialog() {
     const [confirmation, setConfirmation] = useState('');
+    const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
         <Dialog onOpenChange={() => setConfirmation('')}>
@@ -89,6 +91,7 @@ function ResetDialog() {
                 <Form
                     {...destroy.form()}
                     resetOnError={['password']}
+                    onError={() => passwordInput.current?.focus()}
                     className="space-y-4"
                 >
                     {({ processing, errors }) => (
@@ -100,13 +103,28 @@ function ResetDialog() {
                                 <Input
                                     id="confirmation"
                                     name="confirmation"
+                                    dir="ltr"
                                     autoComplete="off"
+                                    autoCapitalize="characters"
+                                    spellCheck={false}
+                                    required
+                                    aria-invalid={
+                                        errors.confirmation ? true : undefined
+                                    }
+                                    aria-describedby={
+                                        errors.confirmation
+                                            ? 'confirmation-error'
+                                            : undefined
+                                    }
                                     value={confirmation}
                                     onChange={(event) =>
                                         setConfirmation(event.target.value)
                                     }
                                 />
-                                <InputError message={errors.confirmation} />
+                                <InputError
+                                    id="confirmation-error"
+                                    message={errors.confirmation}
+                                />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="password">
@@ -114,11 +132,23 @@ function ResetDialog() {
                                 </Label>
                                 <PasswordInput
                                     id="password"
+                                    ref={passwordInput}
                                     name="password"
                                     autoComplete="current-password"
                                     required
+                                    aria-invalid={
+                                        errors.password ? true : undefined
+                                    }
+                                    aria-describedby={
+                                        errors.password
+                                            ? 'password-error'
+                                            : undefined
+                                    }
                                 />
-                                <InputError message={errors.password} />
+                                <InputError
+                                    id="password-error"
+                                    message={errors.password}
+                                />
                             </div>
                             <DialogFooter>
                                 <DialogClose asChild>
@@ -132,6 +162,7 @@ function ResetDialog() {
                                         confirmation !== 'RESET' || processing
                                     }
                                 >
+                                    {processing && <Spinner />}
                                     {t('Reset everything')}
                                 </Button>
                             </DialogFooter>

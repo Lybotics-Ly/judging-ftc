@@ -78,20 +78,29 @@ export default function AwardTemplates({
                                 <TableHead>{t('Used by')}</TableHead>
                                 <TableHead>{t('Type')}</TableHead>
                                 <TableHead>{t('Status')}</TableHead>
-                                <TableHead />
+                                <TableHead>
+                                    <span className="sr-only">
+                                        {t('Actions')}
+                                    </span>
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {templates.data.map((template) => (
                                 <TableRow key={template.id}>
                                     <TableCell
-                                        className="font-medium"
+                                        className="min-w-44 font-medium wrap-anywhere"
                                         dir="auto"
                                     >
                                         {t(template.name)}
                                     </TableCell>
-                                    <TableCell label={t('Code')}>
-                                        {template.code}
+                                    <TableCell
+                                        label={t('Code')}
+                                        className="min-w-32"
+                                    >
+                                        <bdi className="wrap-anywhere">
+                                            {template.code}
+                                        </bdi>
                                     </TableCell>
                                     <TableCell
                                         label={t('Criteria')}
@@ -101,7 +110,7 @@ export default function AwardTemplates({
                                     </TableCell>
                                     <TableCell
                                         label={t('Used by')}
-                                        className="tabular-nums"
+                                        className="whitespace-nowrap tabular-nums"
                                     >
                                         {tChoice(
                                             ':count award|:count awards',
@@ -109,11 +118,7 @@ export default function AwardTemplates({
                                         )}
                                     </TableCell>
                                     <TableCell label={t('Type')}>
-                                        {template.is_ranked
-                                            ? t('Ranked')
-                                            : t('Single winner')}
-                                        {template.is_hierarchical &&
-                                            ', hierarchical'}
+                                        {typeLabel(template)}
                                     </TableCell>
                                     <TableCell label={t('Status')}>
                                         <ToneBadge
@@ -134,7 +139,12 @@ export default function AwardTemplates({
                                             size="sm"
                                             asChild
                                         >
-                                            <Link href={edit(template.id)}>
+                                            <Link
+                                                href={edit(template.id)}
+                                                aria-label={t('Edit :name', {
+                                                    name: t(template.name),
+                                                })}
+                                            >
                                                 {t('Edit')}
                                             </Link>
                                         </Button>
@@ -148,6 +158,16 @@ export default function AwardTemplates({
             <PaginationLinks page={templates} />
         </Page>
     );
+}
+
+function typeLabel({ is_ranked, is_hierarchical }: TemplateRow) {
+    if (is_hierarchical) {
+        return is_ranked
+            ? t('Ranked, hierarchical')
+            : t('Single winner, hierarchical');
+    }
+
+    return is_ranked ? t('Ranked') : t('Single winner');
 }
 
 AwardTemplates.layout = {

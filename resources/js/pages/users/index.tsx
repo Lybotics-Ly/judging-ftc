@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import { useFilters } from '@/hooks/use-filters';
 import { toastErrors } from '@/lib/feedback';
+import { cn } from '@/lib/utils';
 import { assignAwards, create, edit, index } from '@/routes/users';
 import type {
     NamedOption,
@@ -79,17 +80,16 @@ export default function Users({
                     />
                 </div>
             </div>
-            {selected.length > 0 && (
-                <AssignBar
-                    selected={selected}
-                    events={events}
-                    onDone={() => setSelected([])}
-                />
-            )}
             {users.total === 0 ? (
                 <EmptyState title={t('No users found')} />
             ) : (
-                <div className="overflow-hidden rounded-xl border">
+                <div
+                    className={cn(
+                        'overflow-hidden rounded-xl border',
+                        selected.length > 0 &&
+                            '[&_a]:scroll-mb-52 [&_button]:scroll-mb-52',
+                    )}
+                >
                     <Table stacked>
                         <TableHeader>
                             <TableRow>
@@ -130,6 +130,7 @@ export default function Users({
                                     <TableCell label={t('Select')}>
                                         {user.role === 'judge' && (
                                             <Checkbox
+                                                className="block"
                                                 aria-label={t('Select :name', {
                                                     name: user.name,
                                                 })}
@@ -154,12 +155,14 @@ export default function Users({
                                         )}
                                     </TableCell>
                                     <TableCell
-                                        className="font-medium"
+                                        className="font-medium wrap-anywhere"
                                         dir="auto"
                                     >
                                         {user.name}
                                     </TableCell>
-                                    <TableCell>{user.email}</TableCell>
+                                    <TableCell className="wrap-anywhere">
+                                        <bdi>{user.email}</bdi>
+                                    </TableCell>
                                     <TableCell label={t('Role')}>
                                         <ToneBadge
                                             tone={
@@ -190,7 +193,13 @@ export default function Users({
                                                 size="sm"
                                                 asChild
                                             >
-                                                <Link href={edit(user.id)}>
+                                                <Link
+                                                    href={edit(user.id)}
+                                                    aria-label={t(
+                                                        'Edit :name',
+                                                        { name: user.name },
+                                                    )}
+                                                >
                                                     {t('Edit')}
                                                 </Link>
                                             </Button>
@@ -201,6 +210,13 @@ export default function Users({
                         </TableBody>
                     </Table>
                 </div>
+            )}
+            {selected.length > 0 && (
+                <AssignBar
+                    selected={selected}
+                    events={events}
+                    onDone={() => setSelected([])}
+                />
             )}
             <PaginationLinks page={users} />
         </Page>
@@ -217,6 +233,7 @@ function AssignBar({
     onDone: () => void;
 }) {
     const [eventId, setEventId] = useState('all');
+    const [isAssigning, setIsAssigning] = useState(false);
     const target =
         events.find((event) => String(event.id) === eventId)?.name ??
         t('every event you manage');
@@ -231,14 +248,16 @@ function AssignBar({
             {
                 preserveScroll: true,
                 preserveState: true,
+                onStart: () => setIsAssigning(true),
                 onSuccess: onDone,
                 onError: toastErrors,
+                onFinish: () => setIsAssigning(false),
             },
         );
 
     return (
-        <div className="flex flex-wrap items-end gap-4 rounded-xl border bg-muted/50 p-4">
-            <div className="w-64">
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-end gap-x-2 gap-y-3 rounded-xl border bg-muted p-4 sm:gap-4">
+            <div className="w-full lg:w-64">
                 <FilterSelect
                     label={tChoice(
                         'Add :count selected judge to all awards of|Add :count selected judges to all awards of',
@@ -256,7 +275,9 @@ function AssignBar({
                 />
             </div>
             <ConfirmDialog
-                trigger={<Button>{t('Add to awards')}</Button>}
+                trigger={
+                    <Button disabled={isAssigning}>{t('Add to awards')}</Button>
+                }
                 title={t('Add judges to all awards?')}
                 description={tChoice(
                     ':count judge is added to every award in :target. Existing assignments are kept.|:count judges are added to every award in :target. Existing assignments are kept.',
@@ -266,7 +287,7 @@ function AssignBar({
                 confirmLabel={t('Add judges')}
                 onConfirm={assign}
             />
-            <Button variant="ghost" onClick={onDone}>
+            <Button variant="outline" disabled={isAssigning} onClick={onDone}>
                 {t('Clear selection')}
             </Button>
         </div>

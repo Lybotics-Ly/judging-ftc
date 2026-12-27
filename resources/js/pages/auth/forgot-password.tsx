@@ -1,11 +1,10 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 import { t } from '@/lib/i18n';
@@ -15,11 +14,13 @@ export default function ForgotPassword({ status }: { status?: string }) {
         <>
             <Head title={t('Forgot password')} />
 
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
+            <div role="status">
+                {status && (
+                    <p className="mb-6 text-center text-sm font-medium text-emerald-800 dark:text-emerald-300">
+                        {status}
+                    </p>
+                )}
+            </div>
 
             <div className="space-y-6">
                 <Form {...email.form()}>
@@ -33,12 +34,22 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     id="email"
                                     type="email"
                                     name="email"
-                                    autoComplete="off"
+                                    autoComplete="email"
                                     autoFocus
+                                    aria-required
+                                    aria-invalid={
+                                        errors.email ? true : undefined
+                                    }
+                                    aria-describedby={
+                                        errors.email ? 'email-error' : undefined
+                                    }
                                     placeholder="email@example.com"
                                 />
 
-                                <InputError message={errors.email} />
+                                <InputError
+                                    id="email-error"
+                                    message={errors.email}
+                                />
                             </div>
 
                             <div className="my-6 flex items-center justify-start">
@@ -47,9 +58,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
                                 >
-                                    {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                    )}
+                                    {processing && <Spinner />}
                                     {t('Email password reset link')}
                                 </Button>
                             </div>
@@ -57,9 +66,11 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>{t('Or, return to')}</span>
-                    <TextLink href={login()}>{t('log in')}</TextLink>
+                <div className="-my-3 text-center text-sm text-muted-foreground">
+                    <span>{t('Or, return to')}</span>{' '}
+                    <TextLink href={login()} className="inline-block py-3">
+                        {t('log in')}
+                    </TextLink>
                 </div>
             </div>
         </>

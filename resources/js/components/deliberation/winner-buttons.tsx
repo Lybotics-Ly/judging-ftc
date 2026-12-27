@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { toastErrors } from '@/lib/feedback';
@@ -11,6 +12,7 @@ const visitOptions = { preserveScroll: true, onError: toastErrors };
 type Props = { award: DeliberationAward; ranking: Ranking };
 
 export function WinnerButtons({ award, ranking }: Props) {
+    const [isSaving, setIsSaving] = useState(false);
     const winner = award.winners.find(
         (candidate) => candidate.team_id === ranking.team_id,
     );
@@ -34,7 +36,7 @@ export function WinnerButtons({ award, ranking }: Props) {
                 .map((level) => (
                     <PlaceButton
                         key={level.level}
-                        {...{ award, ranking, level }}
+                        {...{ award, ranking, level, isSaving, setIsSaving }}
                     />
                 ))}
         </div>
@@ -45,18 +47,34 @@ function PlaceButton({
     award,
     ranking,
     level: { level, label },
-}: Props & { level: Level }) {
+    isSaving,
+    setIsSaving,
+}: Props & {
+    level: Level;
+    isSaving: boolean;
+    setIsSaving: (isSaving: boolean) => void;
+}) {
     const current = award.winners.find((winner) => winner.level === level);
     const isAssigned = current?.team_id === ranking.team_id;
 
     function change() {
+        if (isSaving) {
+            return;
+        }
+
+        const options = {
+            ...visitOptions,
+            onStart: () => setIsSaving(true),
+            onFinish: () => setIsSaving(false),
+        };
+
         if (isAssigned) {
-            router.delete(unassign({ award: award.id, level }), visitOptions);
+            router.delete(unassign({ award: award.id, level }), options);
         } else {
             router.post(
                 assign(award.id),
                 { team_id: ranking.team_id, level },
-                visitOptions,
+                options,
             );
         }
     }
@@ -65,6 +83,8 @@ function PlaceButton({
         <Button
             size="sm"
             variant={isAssigned ? 'default' : 'outline'}
+            className="aria-disabled:opacity-50"
+            aria-disabled={isSaving || undefined}
             aria-pressed={isAssigned}
             aria-label={t(':place, team :number', {
                 place: label,

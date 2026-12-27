@@ -130,7 +130,10 @@ export function RefusedSheets({ scoring }: { scoring: ScoreSheets }) {
                             <div className="font-medium" dir="auto">
                                 {sheet.title}
                             </div>
-                            <div className="text-destructive">
+                            <div
+                                className="text-destructive-foreground"
+                                dir="auto"
+                            >
                                 {sheet.message}
                             </div>
                             <div className="text-muted-foreground" dir="auto">

@@ -21,6 +21,7 @@ export function ConfirmDialog({
     onConfirm,
     open,
     onOpenChange,
+    onCloseAutoFocus,
 }: {
     trigger?: ReactNode;
     title: string;
@@ -30,11 +31,12 @@ export function ConfirmDialog({
     onConfirm: () => void;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    onCloseAutoFocus?: (event: Event) => void;
 }) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent>
+            <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>

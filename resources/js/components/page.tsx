@@ -25,9 +25,9 @@ export function Page({
                 )}
             >
                 <header className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-1">
+                    <div className="min-w-0 space-y-1">
                         <h1
-                            className="text-xl font-semibold tracking-tight"
+                            className="text-xl font-semibold tracking-tight wrap-anywhere"
                             dir="auto"
                         >
                             {title}
@@ -59,7 +59,7 @@ export function EmptyState({
         <div className="rounded-xl border border-dashed px-6 py-12 text-center">
             <p className="font-medium">{title}</p>
             {children && (
-                <div className="mt-1 text-sm text-muted-foreground">
+                <div className="mx-auto mt-1 max-w-prose text-sm text-balance text-muted-foreground">
                     {children}
                 </div>
             )}
@@ -75,9 +75,9 @@ export function Stat({
     value: string | number;
 }) {
     return (
-        <div className="rounded-xl border px-4 py-3">
+        <div className="flex flex-col justify-between rounded-xl border px-4 py-3">
             <div className="text-sm text-muted-foreground">{label}</div>
-            <div className="text-2xl font-semibold tabular-nums">
+            <div className="text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl">
                 <bdi dir="ltr">{value}</bdi>
             </div>
         </div>

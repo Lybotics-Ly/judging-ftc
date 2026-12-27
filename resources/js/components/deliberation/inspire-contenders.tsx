@@ -1,3 +1,4 @@
+import { RankValue } from '@/components/deliberation/rank-value';
 import { WinnerButtons } from '@/components/deliberation/winner-buttons';
 import { ToneBadge } from '@/components/tone-badge';
 import {
@@ -74,13 +75,8 @@ function ContenderRow({
 }) {
     return (
         <TableRow>
-            <TableCell label={t('Order')} className="tabular-nums">
-                {ranking.rank}
-                {ranking.is_tied && (
-                    <span className="ms-2 text-xs text-muted-foreground">
-                        {t('tied')}
-                    </span>
-                )}
+            <TableCell label={t('Order')}>
+                <RankValue ranking={ranking} />
             </TableCell>
             <TableCell>
                 <div className="font-medium tabular-nums">

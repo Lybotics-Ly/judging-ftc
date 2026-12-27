@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useFilters } from '@/hooks/use-filters';
 import { toastErrors } from '@/lib/feedback';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { index, rooms as updateRooms } from '@/routes/queue';
 import type {
     JudgingQueue,
@@ -194,21 +195,31 @@ function RoomCount({
         );
 
     return (
-        <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">
+        <div
+            role="group"
+            aria-labelledby="room-count-label"
+            className="flex items-center gap-2"
+        >
+            <span
+                id="room-count-label"
+                className="text-sm text-muted-foreground"
+            >
                 {t('Number of rooms')}
             </span>
             <Button
                 size="icon"
                 variant="outline"
                 aria-label={t('Remove a room')}
-                disabled={isSaving || queue.rooms === 0}
+                disabled={queue.rooms === 0}
                 onClick={() => change(queue.rooms - 1)}
             >
                 <Minus />
             </Button>
             <span
-                className="w-8 text-center font-semibold tabular-nums"
+                className={cn(
+                    'w-8 text-center font-semibold tabular-nums',
+                    isSaving && 'opacity-50',
+                )}
                 aria-live="polite"
             >
                 {queue.rooms}
@@ -217,7 +228,7 @@ function RoomCount({
                 size="icon"
                 variant="outline"
                 aria-label={t('Add a room')}
-                disabled={isSaving || queue.rooms >= maxRooms}
+                disabled={queue.rooms >= maxRooms}
                 onClick={() => change(queue.rooms + 1)}
             >
                 <Plus />
@@ -250,7 +261,7 @@ function TeamList({
             {teams.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{empty}</p>
             ) : (
-                <ol className="divide-y rounded-xl border">
+                <ol className="@container divide-y rounded-xl border">
                     {teams.map((team, position) => (
                         <QueueRow
                             key={team.id}

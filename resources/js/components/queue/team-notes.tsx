@@ -3,6 +3,10 @@ import { NotebookPen } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { TextareaField } from '@/components/fields';
+import {
+    focusTeamActions,
+    teamNotesId,
+} from '@/components/queue/queue-actions';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -25,8 +29,10 @@ export function NotesButton({
 }) {
     return (
         <Button
+            id={teamNotesId(team.id)}
             size="sm"
             variant="outline"
+            className="shrink-0"
             aria-label={t('Notes for team :number (:count)', {
                 number: team.team_number,
                 count: team.notes.length,
@@ -68,9 +74,19 @@ export function TeamNotesDialog({
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    focusTeamActions(team.id);
+                }}
+                onInteractOutside={(event) => {
+                    if (form.data.body.trim() !== '') {
+                        event.preventDefault();
+                    }
+                }}
+            >
                 <DialogHeader>
-                    <DialogTitle>
+                    <DialogTitle className="leading-snug">
                         {t('Notes')} · <bdi>#{team.team_number}</bdi>{' '}
                         <bdi>{team.team_name}</bdi>
                     </DialogTitle>

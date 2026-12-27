@@ -32,11 +32,12 @@ class DashboardController extends Controller
 
         return Inertia::render('dashboard', [
             'events' => $events->map(fn (Event $event): array => [
-                ...$event->only(['id', 'name', 'code', 'location', 'status', 'is_active', 'teams_count', 'awards_count', 'judges_count', 'finalized_awards_count']),
+                ...$event->only(['id', 'name', 'location', 'status', 'is_active', 'teams_count', 'awards_count', 'judges_count', 'finalized_awards_count']),
                 'date' => $event->event_date->translatedFormat('j M Y'),
                 'status_label' => $event->status->label(),
                 'can_deliberate' => $deliberable->contains($event->id),
             ]),
+            'hasMoreEvents' => $user->accessibleEvents()->count() > $events->count(),
             'canCreateEvents' => $user->can('create', Event::class),
         ]);
     }

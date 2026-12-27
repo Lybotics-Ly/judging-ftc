@@ -18,7 +18,6 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
-import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { confirm } from '@/routes/two-factor';
@@ -55,22 +54,33 @@ function TwoFactorSetupStep({
     manualSetupKey,
     buttonText,
     onNextStep,
+    onRetry,
     errors,
 }: {
     qrCodeSvg: string | null;
     manualSetupKey: string | null;
     buttonText: string;
     onNextStep: () => void;
+    onRetry: () => Promise<void>;
     errors: string[];
 }) {
-    const { resolvedAppearance } = useAppearance();
     const [copiedText, copy] = useClipboard();
-    const IconComponent = copiedText === manualSetupKey ? Check : Copy;
+    const isCopied = manualSetupKey !== null && copiedText === manualSetupKey;
+    const IconComponent = isCopied ? Check : Copy;
 
     return (
         <>
             {errors?.length ? (
-                <AlertError errors={errors} />
+                <>
+                    <AlertError errors={errors} />
+                    <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={onRetry}
+                    >
+                        {t('Try again')}
+                    </Button>
+                </>
             ) : (
                 <>
                     <div className="mx-auto flex max-w-md overflow-hidden">
@@ -79,14 +89,10 @@ function TwoFactorSetupStep({
                                 {qrCodeSvg ? (
                                     <div
                                         className="aspect-square w-full rounded-lg bg-white p-2 [&_svg]:size-full"
+                                        role="img"
+                                        aria-label={t('QR code')}
                                         dangerouslySetInnerHTML={{
                                             __html: qrCodeSvg,
-                                        }}
-                                        style={{
-                                            filter:
-                                                resolvedAppearance === 'dark'
-                                                    ? 'invert(1) brightness(1.5)'
-                                                    : undefined,
                                         }}
                                     />
                                 ) : (
@@ -104,31 +110,40 @@ function TwoFactorSetupStep({
 
                     <div className="relative flex w-full items-center justify-center">
                         <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
-                        <span className="relative bg-card px-2 py-1">
+                        <span className="relative bg-background px-2 py-1 text-sm text-muted-foreground">
                             {t('or, enter the code manually')}
                         </span>
                     </div>
 
                     <div className="flex w-full space-x-2">
-                        <div className="flex w-full items-stretch overflow-hidden rounded-xl border border-border">
+                        <div className="flex w-full items-stretch rounded-xl border border-border">
                             {!manualSetupKey ? (
-                                <div className="flex h-full w-full items-center justify-center bg-muted p-3">
+                                <div className="flex h-full w-full items-center justify-center rounded-xl bg-muted p-3">
                                     <Spinner />
                                 </div>
                             ) : (
                                 <>
-                                    <input
-                                        type="text"
-                                        readOnly
-                                        value={manualSetupKey}
-                                        className="h-full w-full bg-background p-3 text-foreground outline-none"
-                                    />
-                                    <button
-                                        onClick={() => copy(manualSetupKey)}
-                                        className="border-s border-border px-3 hover:bg-muted"
+                                    <code
+                                        dir="ltr"
+                                        className="min-w-0 flex-1 p-3 text-sm break-all select-all"
                                     >
-                                        <IconComponent className="w-4" />
+                                        {manualSetupKey}
+                                    </code>
+                                    <button
+                                        type="button"
+                                        onClick={() => copy(manualSetupKey)}
+                                        className="flex w-11 shrink-0 items-center justify-center rounded-e-xl border-s outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/70"
+                                        aria-label={
+                                            isCopied
+                                                ? t('Copied')
+                                                : t('Copy setup key')
+                                        }
+                                    >
+                                        <IconComponent className="size-4" />
                                     </button>
+                                    <span role="status" className="sr-only">
+                                        {isCopied && t('Copied')}
+                                    </span>
                                 </>
                             )}
                         </div>
@@ -149,16 +164,22 @@ function TwoFactorVerificationStep({
     const [code, setCode] = useState<string>('');
     const pinInputContainerRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
+    const focusPinInput = () => {
         setTimeout(() => {
             pinInputContainerRef.current?.querySelector('input')?.focus();
         }, 0);
-    }, []);
+    };
+
+    useEffect(focusPinInput, []);
 
     return (
         <Form
             {...confirm.form()}
+            className="w-full"
+            options={{ preserveScroll: true }}
             onSuccess={() => onClose()}
+            onError={() => setCode('')}
+            onFinish={focusPinInput}
             resetOnError
             resetOnSuccess
         >
@@ -179,7 +200,19 @@ function TwoFactorVerificationStep({
                                 id="otp"
                                 name="code"
                                 maxLength={OTP_MAX_LENGTH}
+                                value={code}
                                 onChange={setCode}
+                                aria-label={t('Authentication code')}
+                                aria-invalid={
+                                    errors?.confirmTwoFactorAuthentication?.code
+                                        ? true
+                                        : undefined
+                                }
+                                aria-describedby={
+                                    errors?.confirmTwoFactorAuthentication?.code
+                                        ? 'otp-error'
+                                        : undefined
+                                }
                                 disabled={processing}
                                 pattern={REGEXP_ONLY_DIGITS}
                                 autoFocus
@@ -197,6 +230,8 @@ function TwoFactorVerificationStep({
                                 </InputOTPGroup>
                             </InputOTP>
                             <InputError
+                                id="otp-error"
+                                className="text-center"
                                 message={
                                     errors?.confirmTwoFactorAuthentication?.code
                                 }
@@ -233,6 +268,7 @@ function TwoFactorVerificationStep({
 type Props = {
     isOpen: boolean;
     onClose: () => void;
+    onCloseAutoFocus: (event: Event) => void;
     requiresConfirmation: boolean;
     twoFactorEnabled: boolean;
     qrCodeSvg: string | null;
@@ -245,6 +281,7 @@ type Props = {
 export default function TwoFactorSetupModal({
     isOpen,
     onClose,
+    onCloseAutoFocus,
     requiresConfirmation,
     twoFactorEnabled,
     qrCodeSvg,
@@ -328,7 +365,10 @@ export default function TwoFactorSetupModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent
+                className="sm:max-w-md"
+                onCloseAutoFocus={onCloseAutoFocus}
+            >
                 <DialogHeader className="flex items-center justify-center">
                     <GridScanIcon />
                     <DialogTitle>{modalConfig.title}</DialogTitle>
@@ -349,6 +389,7 @@ export default function TwoFactorSetupModal({
                             manualSetupKey={manualSetupKey}
                             buttonText={modalConfig.buttonText}
                             onNextStep={handleModalNextStep}
+                            onRetry={fetchSetupData}
                             errors={errors}
                         />
                     )}

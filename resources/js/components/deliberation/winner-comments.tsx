@@ -10,7 +10,7 @@ import { t } from '@/lib/i18n';
 
 export function WinnerComments({ award }: { award: DeliberationAward }) {
     return (
-        <section className="space-y-4 rounded-xl border p-6">
+        <section className="space-y-6 rounded-xl border p-4 md:p-6">
             <div>
                 <h2 className="font-semibold">{t("Judges' Comments")}</h2>
                 <p className="text-sm text-muted-foreground">
@@ -54,7 +54,10 @@ function CommentForm({
 
     return (
         <form onSubmit={save} className="grid gap-2">
-            <Label htmlFor={inputId}>
+            <Label
+                htmlFor={inputId}
+                className="block leading-snug wrap-anywhere"
+            >
                 {place}: <bdi>#{winner.team_number}</bdi>{' '}
                 <bdi>{winner.team_name}</bdi>
             </Label>
@@ -62,12 +65,16 @@ function CommentForm({
                 id={inputId}
                 dir={form.data.comment ? 'auto' : undefined}
                 maxLength={2000}
+                aria-invalid={form.errors.comment ? true : undefined}
+                aria-describedby={
+                    form.errors.comment ? `${inputId}-error` : undefined
+                }
                 value={form.data.comment}
                 onChange={(event) =>
                     form.setData('comment', event.target.value)
                 }
             />
-            <InputError message={form.errors.comment} />
+            <InputError id={`${inputId}-error`} message={form.errors.comment} />
             <div className="flex items-center gap-3">
                 <Button
                     size="sm"

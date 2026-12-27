@@ -1,4 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
+import { useFocusFirstError } from '@/hooks/use-focus-first-error';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EventAwards } from '@/components/events/event-awards';
 import type {
@@ -125,9 +126,11 @@ function EventForm({ event, statuses }: Pick<Props, 'event' | 'statuses'>) {
         status: event?.status ?? 'planning',
         is_active: event?.is_active ?? true,
     });
+    const formElement = useFocusFirstError(errors);
 
     return (
         <form
+            ref={formElement}
             onSubmit={(submission) => {
                 submission.preventDefault();
                 submit(event ? update(event.id) : store(), {

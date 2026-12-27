@@ -61,7 +61,7 @@ export function FtcLiveExport({
                     {t('Export for FTC Live')}
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{t('Export awards for FTC Live')}</DialogTitle>
                     <DialogDescription>
@@ -71,6 +71,11 @@ export function FtcLiveExport({
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 text-sm">
+                    {included.length === 0 && (
+                        <p className="font-medium">
+                            {t('No award can be exported yet.')}
+                        </p>
+                    )}
                     <NameList
                         title={t('In the file')}
                         names={names(included)}
@@ -132,10 +137,10 @@ function NameList({ title, names }: { title: string; names: string[] }) {
         names.length > 0 && (
             <div>
                 <h3 className="font-medium">
-                    {title} ({names.length})
+                    {title} <bdi>({names.length})</bdi>
                 </h3>
-                <p className="text-muted-foreground" dir="auto">
-                    {formatList(names)}
+                <p className="wrap-anywhere text-muted-foreground">
+                    {formatList(names.map((name) => `\u2068${name}\u2069`))}
                 </p>
             </div>
         )

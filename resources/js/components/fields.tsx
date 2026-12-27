@@ -31,13 +31,15 @@ function Field({
     children,
 }: FieldProps & { id: string; children: ReactNode }) {
     return (
-        <div className={cn('grid content-start gap-2', className)}>
+        <div className={cn('grid grid-cols-1 content-start gap-2', className)}>
             <Label htmlFor={id}>{label}</Label>
             {children}
             {hint && !error && (
-                <p className="text-xs text-muted-foreground">{hint}</p>
+                <p id={`${id}-note`} className="text-xs text-muted-foreground">
+                    {hint}
+                </p>
             )}
-            <InputError message={error} />
+            <InputError id={`${id}-note`} message={error} />
         </div>
     );
 }
@@ -61,6 +63,7 @@ export function TextField({
                 id={id}
                 dir={props.value ? 'auto' : undefined}
                 aria-invalid={error ? true : undefined}
+                aria-describedby={hint || error ? `${id}-note` : undefined}
                 onChange={(event) => onChange(event.target.value)}
                 {...props}
             />
@@ -87,6 +90,7 @@ export function TextareaField({
                 id={id}
                 dir={props.value ? 'auto' : undefined}
                 aria-invalid={error ? true : undefined}
+                aria-describedby={hint || error ? `${id}-note` : undefined}
                 onChange={(event) => onChange(event.target.value)}
                 {...props}
             />
@@ -120,6 +124,7 @@ export function SelectField({
                     id={id}
                     className="w-full"
                     aria-invalid={error ? true : undefined}
+                    aria-describedby={hint || error ? `${id}-note` : undefined}
                 >
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
@@ -157,18 +162,24 @@ export function CheckboxField({
                 className="mt-0.5"
                 checked={checked}
                 disabled={disabled}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={hint || error ? `${id}-note` : undefined}
                 onCheckedChange={(state) => onChange(state === true)}
             />
-            <div className="grid gap-1">
-                <Label htmlFor={id} dir="auto">
+            <div className="grid min-w-0 gap-1 wrap-anywhere">
+                <Label htmlFor={id} dir="auto" className="leading-5">
                     {label}
                 </Label>
                 {hint && (
-                    <p className="text-xs text-muted-foreground" dir="auto">
+                    <p
+                        id={error ? undefined : `${id}-note`}
+                        className="text-xs text-muted-foreground"
+                        dir="auto"
+                    >
                         {hint}
                     </p>
                 )}
-                <InputError message={error} />
+                <InputError id={`${id}-note`} message={error} />
             </div>
         </div>
     );

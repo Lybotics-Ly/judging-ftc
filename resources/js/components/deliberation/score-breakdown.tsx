@@ -35,13 +35,20 @@ export function ScoreBreakdown({
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button size="sm" variant="ghost">
+                <Button
+                    size="sm"
+                    variant="ghost"
+                    className="-me-2"
+                    aria-label={t('Details for team :number', {
+                        number: ranking.team_number,
+                    })}
+                >
                     {t('Details')}
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+            <DialogContent className="sm:max-w-3xl">
                 <DialogHeader>
-                    <DialogTitle>
+                    <DialogTitle className="px-6 leading-snug wrap-anywhere sm:ps-0">
                         #{ranking.team_number} <bdi>{ranking.team_name}</bdi>
                     </DialogTitle>
                     <DialogDescription>
@@ -70,6 +77,18 @@ export function ScoreBreakdown({
                             <TableRow key={criterion.id}>
                                 <TableCell dir="auto" className="font-medium">
                                     {t(criterion.name)}
+                                    {criterion.high_variance && (
+                                        <>
+                                            <TriangleAlert
+                                                aria-hidden
+                                                className="ms-1.5 inline size-4 align-text-bottom text-red-700 dark:text-red-300"
+                                            />
+                                            <span className="sr-only">
+                                                {t('Judge variance')}:{' '}
+                                                {t('high')}
+                                            </span>
+                                        </>
+                                    )}
                                 </TableCell>
                                 <TableCell
                                     label={t('Weight')}

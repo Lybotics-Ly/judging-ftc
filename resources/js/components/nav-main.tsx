@@ -33,7 +33,12 @@ export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
                             isActive={isActive(item)}
                             tooltip={{ children: item.title }}
                         >
-                            <Link href={item.href}>
+                            <Link
+                                href={item.href}
+                                aria-current={
+                                    isActive(item) ? 'page' : undefined
+                                }
+                            >
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
                             </Link>

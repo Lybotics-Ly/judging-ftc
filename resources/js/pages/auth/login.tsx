@@ -22,11 +22,25 @@ export default function Login({ status, canResetPassword }: Props) {
         <>
             <Head title={t('Log in')} />
 
+            {status && (
+                <p
+                    role="status"
+                    className="mb-6 text-center text-sm font-medium text-emerald-800 dark:text-emerald-300"
+                >
+                    {status}
+                </p>
+            )}
+
             <PasskeyVerify />
 
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
+                onError={(errors) =>
+                    document
+                        .getElementById(errors.email ? 'email' : 'password')
+                        ?.focus()
+                }
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
@@ -42,46 +56,63 @@ export default function Login({ status, canResetPassword }: Props) {
                                     name="email"
                                     required
                                     autoFocus
-                                    tabIndex={1}
                                     autoComplete="email"
                                     placeholder="email@example.com"
+                                    aria-invalid={
+                                        errors.email ? true : undefined
+                                    }
+                                    aria-describedby={
+                                        errors.email ? 'email-error' : undefined
+                                    }
                                 />
-                                <InputError message={errors.email} />
+                                <InputError
+                                    id="email-error"
+                                    message={errors.email}
+                                />
                             </div>
 
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">
-                                        {t('Password')}
-                                    </Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ms-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            {t('Forgot your password?')}
-                                        </TextLink>
-                                    )}
+                            <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+                                <Label htmlFor="password">
+                                    {t('Password')}
+                                </Label>
+                                <div className="col-span-2 row-start-2">
+                                    <PasswordInput
+                                        id="password"
+                                        name="password"
+                                        required
+                                        autoComplete="current-password"
+                                        placeholder={t('Password')}
+                                        aria-invalid={
+                                            errors.password ? true : undefined
+                                        }
+                                        aria-describedby={
+                                            errors.password
+                                                ? 'password-error'
+                                                : undefined
+                                        }
+                                    />
                                 </div>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder={t('Password')}
+                                <InputError
+                                    id="password-error"
+                                    message={errors.password}
+                                    className="col-span-2 row-start-3"
                                 />
-                                <InputError message={errors.password} />
+                                {canResetPassword && (
+                                    <TextLink
+                                        href={request()}
+                                        className="col-start-2 row-start-1 text-sm pointer-coarse:-mt-4 pointer-coarse:-mb-2 pointer-coarse:pt-4 pointer-coarse:pb-2"
+                                    >
+                                        {t('Forgot your password?')}
+                                    </TextLink>
+                                )}
                             </div>
 
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">
+                            <div className="flex items-center gap-3">
+                                <Checkbox id="remember" name="remember" />
+                                <Label
+                                    htmlFor="remember"
+                                    className="pointer-coarse:-my-3.5 pointer-coarse:py-3.5"
+                                >
                                     {t('Remember me')}
                                 </Label>
                             </div>
@@ -89,7 +120,6 @@ export default function Login({ status, canResetPassword }: Props) {
                             <Button
                                 type="submit"
                                 className="mt-4 w-full"
-                                tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
                             >
@@ -100,12 +130,6 @@ export default function Login({ status, canResetPassword }: Props) {
                     </>
                 )}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
         </>
     );
 }

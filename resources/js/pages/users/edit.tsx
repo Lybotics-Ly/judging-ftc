@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { useFocusFirstError } from '@/hooks/use-focus-first-error';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormSection, SelectField, TextField } from '@/components/fields';
 import { Page } from '@/components/page';
@@ -30,6 +31,7 @@ export default function EditUser({
         password: '',
         password_confirmation: '',
     });
+    const form = useFocusFirstError(errors);
 
     return (
         <Page
@@ -59,6 +61,7 @@ export default function EditUser({
             }
         >
             <form
+                ref={form}
                 className="space-y-6"
                 onSubmit={(event) => {
                     event.preventDefault();
@@ -70,6 +73,7 @@ export default function EditUser({
                         <TextField
                             label={t('Name')}
                             required
+                            autoComplete="off"
                             value={data.name}
                             error={errors.name}
                             onChange={(value) => setData('name', value)}
@@ -88,6 +92,11 @@ export default function EditUser({
                             value={data.role}
                             options={roles}
                             disabled={person?.is_self}
+                            hint={
+                                person?.is_self
+                                    ? t('You cannot change your own role.')
+                                    : undefined
+                            }
                             error={errors.role}
                             onChange={(value) =>
                                 setData('role', value as UserRole)

@@ -1,5 +1,5 @@
 import { NotesButton } from '@/components/queue/team-notes';
-import { moveTeam } from '@/components/queue/queue-actions';
+import { teamLabelId, useMoveTeam } from '@/components/queue/queue-actions';
 import { ToneBadge } from '@/components/tone-badge';
 import { Button } from '@/components/ui/button';
 import { t, tChoice } from '@/lib/i18n';
@@ -22,6 +22,7 @@ export function RoomCard({
     eventId: number;
     onOpenNotes: (team: QueueTeam) => void;
 }) {
+    const { isMoving, moveTeam } = useMoveTeam(eventId);
     const minutes = team?.entered_at
         ? Math.max(0, Math.floor((now - Date.parse(team.entered_at)) / MINUTE))
         : 0;
@@ -32,7 +33,9 @@ export function RoomCard({
                 <h3 className="font-medium">{t('Room :room', { room })}</h3>
                 {team ? (
                     <ToneBadge tone="warning" className="tabular-nums">
-                        {tChoice(':count minute|:count minutes', minutes)}
+                        {minutes === 0
+                            ? t('Less than a minute')
+                            : tChoice(':count minute|:count minutes', minutes)}
                     </ToneBadge>
                 ) : (
                     <ToneBadge tone="success">{t('Free')}</ToneBadge>
@@ -40,44 +43,47 @@ export function RoomCard({
             </header>
             {team ? (
                 <>
-                    <div className="min-w-0">
-                        <div className="text-lg font-semibold tabular-nums">
-                            <bdi>#{team.team_number}</bdi>
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                            <div className="text-lg font-semibold tabular-nums">
+                                <bdi id={teamLabelId(team.id)}>
+                                    #{team.team_number}
+                                </bdi>
+                            </div>
+                            <div className="text-sm wrap-anywhere text-muted-foreground">
+                                <bdi>{team.team_name}</bdi>
+                            </div>
                         </div>
-                        <div
-                            className="truncate text-sm text-muted-foreground"
-                            dir="auto"
-                        >
-                            {team.team_name}
-                        </div>
+                        <NotesButton team={team} onOpen={onOpenNotes} />
                     </div>
                     <div className="mt-auto flex flex-wrap gap-2">
                         <Button
                             size="sm"
-                            onClick={() => moveTeam(eventId, team.id, 'done')}
+                            className="flex-1"
+                            aria-describedby={teamLabelId(team.id)}
+                            disabled={isMoving}
+                            onClick={() => moveTeam(team.id, 'done')}
                         >
                             {t('Finished')}
                         </Button>
                         <Button
                             size="sm"
+                            className="flex-1"
                             variant="outline"
-                            onClick={() =>
-                                moveTeam(eventId, team.id, 'waiting')
-                            }
+                            aria-describedby={teamLabelId(team.id)}
+                            disabled={isMoving}
+                            onClick={() => moveTeam(team.id, 'waiting')}
                         >
                             {t('Back to queue')}
                         </Button>
-                        <NotesButton team={team} onOpen={onOpenNotes} />
                     </div>
                 </>
             ) : (
                 <Button
                     className="mt-auto w-full"
                     variant="outline"
-                    disabled={next === null}
-                    onClick={() =>
-                        next && moveTeam(eventId, next.id, 'in_room', room)
-                    }
+                    disabled={isMoving || next === null}
+                    onClick={() => next && moveTeam(next.id, 'in_room', room)}
                 >
                     {next
                         ? t('Send in #:number', { number: next.team_number })

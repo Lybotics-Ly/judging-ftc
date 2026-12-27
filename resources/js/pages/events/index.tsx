@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FilterSelect } from '@/components/filter-select';
 import { PaginationLinks, SearchBox, SortableHead } from '@/components/listing';
@@ -50,6 +51,8 @@ export default function Events({
     canManage: boolean;
 }) {
     const apply = useFilters(index.url(), filters);
+    const isAllDeleted =
+        filters.trashed && filters.search === '' && filters.status === null;
 
     return (
         <Page
@@ -68,35 +71,43 @@ export default function Events({
                     placeholder={t('Search by name, code or location')}
                     onSearch={(search) => apply({ search })}
                 />
-                <div className="w-48">
-                    <FilterSelect
-                        label={t('Status')}
-                        value={filters.status ?? 'all'}
-                        options={[
-                            { value: 'all', label: t('All statuses') },
-                            ...statuses,
-                        ]}
-                        onChange={(status) => apply({ status })}
-                    />
-                </div>
-                {canManage && (
-                    <div className="w-40">
+                <div className="flex w-full gap-4 sm:w-auto">
+                    <div className="flex-1 sm:w-48 sm:flex-none">
                         <FilterSelect
-                            label={t('Show')}
-                            value={filters.trashed ? 'trashed' : 'current'}
+                            label={t('Status')}
+                            value={filters.status ?? 'all'}
                             options={[
-                                { value: 'current', label: t('Current') },
-                                { value: 'trashed', label: t('Deleted') },
+                                { value: 'all', label: t('All statuses') },
+                                ...statuses,
                             ]}
-                            onChange={(value) =>
-                                apply({ trashed: value === 'trashed' })
-                            }
+                            onChange={(status) => apply({ status })}
                         />
                     </div>
-                )}
+                    {canManage && (
+                        <div className="flex-1 sm:w-40 sm:flex-none">
+                            <FilterSelect
+                                label={t('Show')}
+                                value={filters.trashed ? 'trashed' : 'current'}
+                                options={[
+                                    { value: 'current', label: t('Current') },
+                                    { value: 'trashed', label: t('Deleted') },
+                                ]}
+                                onChange={(value) =>
+                                    apply({ trashed: value === 'trashed' })
+                                }
+                            />
+                        </div>
+                    )}
+                </div>
             </div>
             {events.total === 0 ? (
-                <EmptyState title={t('No events found')} />
+                <EmptyState
+                    title={
+                        isAllDeleted
+                            ? t('No deleted events')
+                            : t('No events found')
+                    }
+                />
             ) : (
                 <div className="overflow-hidden rounded-xl border">
                     <Table stacked>
@@ -126,18 +137,25 @@ export default function Events({
                                 </SortableHead>
                                 <TableHead>{t('Awards')}</TableHead>
                                 <TableHead>{t('Judges')}</TableHead>
-                                <TableHead />
+                                <TableHead>
+                                    <span className="sr-only">
+                                        {t('Actions')}
+                                    </span>
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {events.data.map((event) => (
                                 <TableRow key={event.id}>
                                     <TableCell>
-                                        <div className="font-medium" dir="auto">
+                                        <div
+                                            className="font-medium wrap-anywhere"
+                                            dir="auto"
+                                        >
                                             {event.name}
                                         </div>
                                         <div className="text-muted-foreground">
-                                            {event.code}
+                                            <bdi>{event.code}</bdi>
                                         </div>
                                     </TableCell>
                                     <TableCell label={t('Date')}>
@@ -145,28 +163,28 @@ export default function Events({
                                             <div className="whitespace-nowrap">
                                                 {event.date}
                                             </div>
-                                            <div
-                                                className="text-muted-foreground"
-                                                dir="auto"
-                                            >
-                                                {event.location}
-                                            </div>
+                                            {event.location && (
+                                                <div className="text-muted-foreground">
+                                                    <bdi>{event.location}</bdi>
+                                                </div>
+                                            )}
                                         </div>
                                     </TableCell>
-                                    <TableCell
-                                        label={t('Status')}
-                                        className="space-x-1"
-                                    >
-                                        <ToneBadge
-                                            tone={eventStatusTone(event.status)}
-                                        >
-                                            {event.status_label}
-                                        </ToneBadge>
-                                        {!event.is_active && (
-                                            <ToneBadge>
-                                                {t('Inactive')}
+                                    <TableCell label={t('Status')}>
+                                        <div className="flex flex-wrap gap-1">
+                                            <ToneBadge
+                                                tone={eventStatusTone(
+                                                    event.status,
+                                                )}
+                                            >
+                                                {event.status_label}
                                             </ToneBadge>
-                                        )}
+                                            {!event.is_active && (
+                                                <ToneBadge>
+                                                    {t('Inactive')}
+                                                </ToneBadge>
+                                            )}
+                                        </div>
                                     </TableCell>
                                     <TableCell
                                         label={t('Teams')}
@@ -201,29 +219,50 @@ export default function Events({
 }
 
 function EventActions({ event }: { event: EventRow }) {
+    const [isProcessing, setIsProcessing] = useState(false);
+    const visitOptions = {
+        preserveScroll: true,
+        onStart: () => setIsProcessing(true),
+        onFinish: () => setIsProcessing(false),
+    };
+
     if (!event.is_trashed) {
         return (
-            <div className="text-end">
+            <div className="lg:text-end">
                 <Button variant="outline" size="sm" asChild>
-                    <Link href={edit(event.id)}>{t('Manage')}</Link>
+                    <Link
+                        href={edit(event.id)}
+                        aria-label={t('Manage :name', { name: event.name })}
+                    >
+                        {t('Manage')}
+                    </Link>
                 </Button>
             </div>
         );
     }
 
     return (
-        <div className="flex justify-end gap-2">
+        <div className="flex gap-2 lg:justify-end lg:max-xl:flex-col lg:max-xl:items-end">
             <Button
                 variant="outline"
                 size="sm"
-                onClick={() => router.post(restore(event.id))}
+                aria-label={t('Restore :name', { name: event.name })}
+                disabled={isProcessing}
+                onClick={() => router.post(restore(event.id), {}, visitOptions)}
             >
                 {t('Restore')}
             </Button>
             <ConfirmDialog
                 destructive
                 trigger={
-                    <Button variant="destructive" size="sm">
+                    <Button
+                        variant="destructive"
+                        size="sm"
+                        aria-label={t('Delete forever: :name', {
+                            name: event.name,
+                        })}
+                        disabled={isProcessing}
+                    >
                         {t('Delete forever')}
                     </Button>
                 }
@@ -232,7 +271,9 @@ function EventActions({ event }: { event: EventRow }) {
                     'This deletes its awards, scores and winners. It cannot be undone.',
                 )}
                 confirmLabel={t('Delete forever')}
-                onConfirm={() => router.delete(forceDestroy(event.id))}
+                onConfirm={() =>
+                    router.delete(forceDestroy(event.id), visitOptions)
+                }
             />
         </div>
     );

@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { useFocusFirstError } from '@/hooks/use-focus-first-error';
 import {
     CriteriaEditor,
     emptyCriterion,
@@ -69,6 +70,7 @@ export default function EditAwardTemplate({
     });
     const { data, setData, processing } = form;
     const errors: Record<string, string | undefined> = form.errors;
+    const formElement = useFocusFirstError(form.errors);
 
     const save = (confirmReset: boolean) => {
         form.transform((current) => ({
@@ -113,6 +115,7 @@ export default function EditAwardTemplate({
             }
         >
             <form
+                ref={formElement}
                 className="space-y-6"
                 onSubmit={(event) => {
                     event.preventDefault();
@@ -179,6 +182,7 @@ export default function EditAwardTemplate({
                         <TextField
                             label={t('Display order')}
                             type="number"
+                            required
                             min={0}
                             hint={t('Lower numbers come first.')}
                             value={data.display_order}
@@ -204,6 +208,7 @@ export default function EditAwardTemplate({
                     <CriteriaEditor
                         criteria={data.criteria}
                         errors={errors}
+                        canBeEmpty={template?.criteria.length === 0}
                         onChange={(criteria) => setData('criteria', criteria)}
                     />
                 </FormSection>
@@ -219,6 +224,14 @@ export default function EditAwardTemplate({
                 description={errors.confirm_reset}
                 confirmLabel={t('Save and delete scores')}
                 onConfirm={() => save(true)}
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    formElement.current
+                        ?.querySelector<HTMLElement>(
+                            'button:not([type="button"])',
+                        )
+                        ?.focus();
+                }}
             />
         </Page>
     );

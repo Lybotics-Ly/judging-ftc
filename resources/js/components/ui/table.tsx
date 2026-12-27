@@ -12,7 +12,7 @@ function Table({
       <table
         data-slot="table"
         data-stacked={stacked || undefined}
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom text-sm tabular-nums", className)}
         {...props}
       />
     </div>

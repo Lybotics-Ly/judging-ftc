@@ -56,7 +56,7 @@ export default function TwoFactorRecoveryCodes({
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex gap-3">
+                <CardTitle role="heading" aria-level={3} className="flex gap-3">
                     <LockKeyhole className="size-4" aria-hidden="true" />
                     {t('2FA recovery codes')}
                 </CardTitle>
@@ -105,32 +105,40 @@ export default function TwoFactorRecoveryCodes({
                 <div
                     id="recovery-codes-section"
                     className={`relative overflow-hidden transition-all duration-300 ${codesAreVisible ? 'h-auto opacity-100' : 'h-0 opacity-0'}`}
-                    aria-hidden={!codesAreVisible}
+                    inert={!codesAreVisible}
                 >
                     <div className="mt-3 space-y-3">
                         {errors?.length ? (
-                            <AlertError errors={errors} />
+                            <>
+                                <AlertError errors={errors} />
+                                <Button
+                                    variant="outline"
+                                    onClick={fetchRecoveryCodes}
+                                >
+                                    {t('Try again')}
+                                </Button>
+                            </>
                         ) : (
                             <>
                                 <div
                                     ref={codesSectionRef}
-                                    className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
-                                    role="list"
-                                    aria-label={t('Recovery codes')}
+                                    className="rounded-lg bg-muted p-4 font-mono text-sm"
                                 >
                                     {recoveryCodesList.length ? (
-                                        recoveryCodesList.map((code, index) => (
-                                            <div
-                                                key={index}
-                                                role="listitem"
-                                                className="select-text"
-                                            >
-                                                {code}
-                                            </div>
-                                        ))
+                                        <ul
+                                            className="grid gap-1"
+                                            aria-label={t('Recovery codes')}
+                                        >
+                                            {recoveryCodesList.map((code) => (
+                                                <li key={code}>
+                                                    <bdi dir="ltr">{code}</bdi>
+                                                </li>
+                                            ))}
+                                        </ul>
                                     ) : (
                                         <div
                                             className="space-y-2"
+                                            role="status"
                                             aria-label={t(
                                                 'Loading recovery codes',
                                             )}

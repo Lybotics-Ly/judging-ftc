@@ -41,9 +41,9 @@ class AwardTemplateRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'criteria.*.name' => 'criterion name',
-            'criteria.*.weight' => 'weight',
-            'criteria.*.max_score' => 'maximum score',
+            'criteria.*.name' => __('criterion name'),
+            'criteria.*.weight' => __('weight'),
+            'criteria.*.max_score' => __('maximum score'),
         ];
     }
 
@@ -58,7 +58,7 @@ class AwardTemplateRequest extends FormRequest
             $total = round(array_sum(array_map(fn (array $row): float => (float) $row['weight'], $this->criteria())), 2);
 
             if (abs($total - 100) > 0.01) {
-                $validator->errors()->add('criteria', "Weights must add up to 100%. They add up to {$total}%.");
+                $validator->errors()->add('criteria', __('Weights must add up to 100%. They add up to :total%.', ['total' => $total]));
             }
         }];
     }

@@ -57,31 +57,33 @@ export default function Teams({
                     placeholder={t('Search by number, name, school or city')}
                     onSearch={(search) => apply({ search })}
                 />
-                <div className="w-56">
-                    <FilterSelect
-                        label={t('Event')}
-                        value={String(filters.event ?? 'all')}
-                        options={[
-                            { value: 'all', label: t('All events') },
-                            ...events.map(({ id, name }) => ({
-                                value: String(id),
-                                label: name,
-                            })),
-                        ]}
-                        onChange={(event) => apply({ event })}
-                    />
-                </div>
-                <div className="w-40">
-                    <FilterSelect
-                        label={t('Experience')}
-                        value={filters.experience ?? 'all'}
-                        options={[
-                            { value: 'all', label: t('All teams') },
-                            { value: 'rookie', label: t('Rookie') },
-                            { value: 'veteran', label: t('Veteran') },
-                        ]}
-                        onChange={(experience) => apply({ experience })}
-                    />
+                <div className="flex w-full gap-4 lg:w-auto">
+                    <div className="min-w-0 flex-1 lg:w-56 lg:flex-none">
+                        <FilterSelect
+                            label={t('Event')}
+                            value={String(filters.event ?? 'all')}
+                            options={[
+                                { value: 'all', label: t('All events') },
+                                ...events.map(({ id, name }) => ({
+                                    value: String(id),
+                                    label: name,
+                                })),
+                            ]}
+                            onChange={(event) => apply({ event })}
+                        />
+                    </div>
+                    <div className="min-w-0 flex-1 lg:w-40 lg:flex-none">
+                        <FilterSelect
+                            label={t('Experience')}
+                            value={filters.experience ?? 'all'}
+                            options={[
+                                { value: 'all', label: t('All teams') },
+                                { value: 'rookie', label: t('Rookie') },
+                                { value: 'veteran', label: t('Veteran') },
+                            ]}
+                            onChange={(experience) => apply({ experience })}
+                        />
+                    </div>
                 </div>
             </div>
             {teams.total === 0 ? (
@@ -113,7 +115,11 @@ export default function Teams({
                                     {t('Location')}
                                 </SortableHead>
                                 <TableHead>{t('Events')}</TableHead>
-                                <TableHead />
+                                <TableHead>
+                                    <span className="sr-only">
+                                        {t('Actions')}
+                                    </span>
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -122,37 +128,46 @@ export default function Teams({
                                     <TableCell className="font-medium tabular-nums">
                                         {team.team_number}
                                     </TableCell>
-                                    <TableCell>
-                                        <bdi className="font-medium">
-                                            {team.team_name}
-                                        </bdi>
-                                        {team.is_rookie && (
-                                            <ToneBadge
-                                                tone="info"
-                                                className="ms-2"
-                                            >
-                                                {t('Rookie')}
-                                            </ToneBadge>
-                                        )}
-                                        <div
-                                            className="text-muted-foreground"
-                                            dir="auto"
-                                        >
-                                            {team.school_organization}
+                                    <TableCell className="wrap-anywhere lg:min-w-48">
+                                        <div className="flex flex-wrap items-center gap-x-2">
+                                            <div className="min-w-0 font-medium">
+                                                <bdi>{team.team_name}</bdi>
+                                            </div>
+                                            {team.is_rookie && (
+                                                <ToneBadge tone="info">
+                                                    {t('Rookie')}
+                                                </ToneBadge>
+                                            )}
                                         </div>
+                                        {team.school_organization && (
+                                            <div
+                                                className="text-muted-foreground"
+                                                dir="auto"
+                                            >
+                                                {team.school_organization}
+                                            </div>
+                                        )}
                                     </TableCell>
                                     <TableCell label={t('Location')}>
-                                        <bdi>{team.location}</bdi>
+                                        <div className="min-w-0 wrap-break-word max-lg:text-end">
+                                            <bdi>{team.location}</bdi>
+                                        </div>
                                     </TableCell>
-                                    <TableCell
-                                        label={t('Events')}
-                                        className="space-x-1"
-                                    >
-                                        {team.events.map((event) => (
-                                            <ToneBadge key={event.id}>
-                                                {event.name}
-                                            </ToneBadge>
-                                        ))}
+                                    <TableCell label={t('Events')}>
+                                        {team.events.length > 0 && (
+                                            <div className="flex min-w-0 flex-1 flex-wrap gap-1 max-lg:justify-end">
+                                                {team.events.map((event) => (
+                                                    <ToneBadge
+                                                        key={event.id}
+                                                        className="max-w-full shrink whitespace-normal"
+                                                    >
+                                                        <bdi className="min-w-0 wrap-break-word">
+                                                            {event.name}
+                                                        </bdi>
+                                                    </ToneBadge>
+                                                ))}
+                                            </div>
+                                        )}
                                     </TableCell>
                                     <TableCell className="text-end">
                                         <Button
@@ -160,7 +175,15 @@ export default function Teams({
                                             size="sm"
                                             asChild
                                         >
-                                            <Link href={edit(team.id)}>
+                                            <Link
+                                                href={edit(team.id)}
+                                                aria-label={t(
+                                                    'Edit team :number',
+                                                    {
+                                                        number: team.team_number,
+                                                    },
+                                                )}
+                                            >
                                                 {t('Edit')}
                                             </Link>
                                         </Button>

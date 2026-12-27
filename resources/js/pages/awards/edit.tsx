@@ -12,9 +12,10 @@ import { toastErrors } from '@/lib/feedback';
 import { edit as editTemplate } from '@/routes/award-templates';
 import { destroy, index, update } from '@/routes/awards';
 import { index as deliberation } from '@/routes/deliberation';
+import { edit as editEvent } from '@/routes/events';
 import { update as updateAssignments } from '@/routes/events/assignments';
 import type { NamedOption } from '@/types';
-import { t } from '@/lib/i18n';
+import { t, tChoice } from '@/lib/i18n';
 
 type EditableAward = {
     id: number;
@@ -47,6 +48,34 @@ export default function EditAward({
     judges: { id: number; name: string; email: string }[];
     can: { delete: boolean; deliberate: boolean };
 }) {
+    const setAssigned = (judgeId: number, assigned: boolean) =>
+        router
+            .optimistic<{ award: EditableAward }>((props) => {
+                const others = props.award.judge_ids.filter(
+                    (id) => id !== judgeId,
+                );
+
+                return {
+                    award: {
+                        ...props.award,
+                        judge_ids: assigned ? [...others, judgeId] : others,
+                    },
+                };
+            })
+            .put(
+                updateAssignments(award.event.id),
+                {
+                    award_ids: [award.id],
+                    judge_ids: [judgeId],
+                    assigned,
+                },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onError: toastErrors,
+                },
+            );
+
     return (
         <Page
             narrow
@@ -105,72 +134,85 @@ export default function EditAward({
                             'Only judges who can score in this event are listed.',
                         )}
                     >
-                        {judges.length === 0 && (
+                        {judges.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                {t('This event has no judges yet.')}
+                                {t('This event has no judges yet.')}{' '}
+                                <Link
+                                    href={editEvent(award.event.id)}
+                                    className="text-foreground underline"
+                                >
+                                    {t('Add them on the event page')}
+                                </Link>
                             </p>
+                        ) : (
+                            <div
+                                role="group"
+                                aria-label={t('Judges')}
+                                className="grid gap-x-4 gap-y-3 md:grid-cols-2"
+                            >
+                                {judges.map((judge) => (
+                                    <CheckboxField
+                                        key={judge.id}
+                                        className="wrap-anywhere"
+                                        label={judge.name}
+                                        hint={judge.email}
+                                        checked={award.judge_ids.includes(
+                                            judge.id,
+                                        )}
+                                        onChange={(assigned) =>
+                                            setAssigned(judge.id, assigned)
+                                        }
+                                    />
+                                ))}
+                            </div>
                         )}
-                        <div className="grid gap-3 md:grid-cols-2">
-                            {judges.map((judge) => (
-                                <CheckboxField
-                                    key={judge.id}
-                                    label={judge.name}
-                                    hint={judge.email}
-                                    checked={award.judge_ids.includes(judge.id)}
-                                    onChange={(assigned) =>
-                                        router.put(
-                                            updateAssignments(award.event.id),
-                                            {
-                                                award_ids: [award.id],
-                                                judge_ids: [judge.id],
-                                                assigned,
-                                            },
-                                            {
-                                                preserveScroll: true,
-                                                preserveState: true,
-                                                onError: toastErrors,
-                                            },
-                                        )
-                                    }
-                                />
-                            ))}
-                        </div>
                     </FormSection>
                     <FormSection title={t('Criteria')}>
-                        <ul className="divide-y text-sm">
-                            {award.criteria.map((criterion) => (
-                                <li
-                                    key={criterion.id}
-                                    className="flex justify-between gap-4 py-2.5"
-                                >
-                                    <div dir="auto">
-                                        <div className="font-medium">
-                                            {t(criterion.name)}
-                                        </div>
-                                        <div className="text-muted-foreground">
-                                            {criterion.description &&
-                                                t(criterion.description)}
-                                        </div>
-                                    </div>
-                                    <div className="shrink-0 text-end tabular-nums">
-                                        {Number(criterion.weight)}%
-                                        <div className="text-muted-foreground">
-                                            {t('max :max', {
-                                                max: criterion.max_score,
-                                            })}
-                                        </div>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                        {award.template && (
+                        {award.criteria.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
+                                {tChoice(':count criterion|:count criteria', 0)}
+                            </p>
+                        ) : (
+                            <ul className="divide-y text-sm">
+                                {award.criteria.map((criterion) => (
+                                    <li
+                                        key={criterion.id}
+                                        className="flex justify-between gap-4 py-2.5"
+                                    >
+                                        <div className="min-w-0 wrap-anywhere">
+                                            <div className="font-medium">
+                                                <bdi>{t(criterion.name)}</bdi>
+                                            </div>
+                                            {criterion.description && (
+                                                <div className="text-muted-foreground">
+                                                    <bdi>
+                                                        {t(
+                                                            criterion.description,
+                                                        )}
+                                                    </bdi>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="shrink-0 text-end tabular-nums">
+                                            {Number(criterion.weight)}%
+                                            <div className="text-muted-foreground">
+                                                {t('max :max', {
+                                                    max: criterion.max_score,
+                                                })}
+                                            </div>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {award.template && (
+                            <p className="text-sm wrap-anywhere text-muted-foreground">
                                 {t('Criteria come from this template:')}{' '}
                                 <Link
                                     href={editTemplate(award.template.id)}
                                     className="text-foreground underline"
                                 >
-                                    {t(award.template.name)}
+                                    <bdi>{t(award.template.name)}</bdi>
                                 </Link>
                             </p>
                         )}

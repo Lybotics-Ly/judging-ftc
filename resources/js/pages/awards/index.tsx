@@ -62,7 +62,7 @@ export default function Awards({
                     placeholder={t('Search by name or code')}
                     onSearch={(search) => apply({ search })}
                 />
-                <div className="w-52">
+                <div className="min-w-36 flex-1 sm:w-52 sm:flex-none">
                     <FilterSelect
                         label={t('Event')}
                         value={String(filters.event ?? 'all')}
@@ -73,7 +73,7 @@ export default function Awards({
                         onChange={(event) => apply({ event })}
                     />
                 </div>
-                <div className="w-48">
+                <div className="min-w-36 flex-1 sm:w-48 sm:flex-none">
                     <FilterSelect
                         label={t('Template')}
                         value={String(filters.template ?? 'all')}
@@ -84,7 +84,7 @@ export default function Awards({
                         onChange={(template) => apply({ template })}
                     />
                 </div>
-                <div className="w-36">
+                <div className="min-w-36 flex-1 sm:w-36 sm:flex-none">
                     <FilterSelect
                         label={t('Status')}
                         value={filters.status ?? 'all'}
@@ -129,22 +129,28 @@ export default function Awards({
                                 </SortableHead>
                                 <TableHead>{t('Type')}</TableHead>
                                 <TableHead>{t('Status')}</TableHead>
-                                <TableHead />
+                                <TableHead>
+                                    <span className="sr-only">
+                                        {t('Actions')}
+                                    </span>
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {awards.data.map((award) => (
                                 <TableRow key={award.id}>
                                     <TableCell
-                                        className="font-medium"
+                                        className="font-medium wrap-anywhere lg:min-w-44"
                                         dir="auto"
                                     >
                                         {t(award.name)}
                                     </TableCell>
                                     <TableCell label={t('Event')}>
-                                        <bdi>{award.event.name}</bdi>
-                                        <div className="text-muted-foreground">
-                                            {award.event.code}
+                                        <div className="min-w-0 wrap-break-word max-lg:text-end">
+                                            <bdi>{award.event.name}</bdi>
+                                            <div className="text-muted-foreground">
+                                                <bdi>{award.event.code}</bdi>
+                                            </div>
                                         </div>
                                     </TableCell>
                                     <TableCell
@@ -160,11 +166,7 @@ export default function Awards({
                                         {award.judges_count}
                                     </TableCell>
                                     <TableCell label={t('Type')}>
-                                        {award.is_ranked
-                                            ? t('Ranked')
-                                            : t('Single winner')}
-                                        {award.is_hierarchical &&
-                                            ', hierarchical'}
+                                        {typeLabel(award)}
                                     </TableCell>
                                     <TableCell label={t('Status')}>
                                         <ToneBadge
@@ -179,7 +181,16 @@ export default function Awards({
                                             size="sm"
                                             asChild
                                         >
-                                            <Link href={edit(award.id)}>
+                                            <Link
+                                                href={edit(award.id)}
+                                                aria-label={t(
+                                                    'Edit :award (:event)',
+                                                    {
+                                                        award: t(award.name),
+                                                        event: award.event.name,
+                                                    },
+                                                )}
+                                            >
                                                 {t('Edit')}
                                             </Link>
                                         </Button>
@@ -193,6 +204,16 @@ export default function Awards({
             <PaginationLinks page={awards} />
         </Page>
     );
+}
+
+function typeLabel({ is_ranked, is_hierarchical }: AwardRow) {
+    if (is_hierarchical) {
+        return is_ranked
+            ? t('Ranked, hierarchical')
+            : t('Single winner, hierarchical');
+    }
+
+    return is_ranked ? t('Ranked') : t('Single winner');
 }
 
 function toOption({ id, name }: NamedOption) {

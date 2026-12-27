@@ -1,25 +1,20 @@
 import { KeyRound, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { ToneBadge } from '@/components/tone-badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+import { Spinner } from '@/components/ui/spinner';
 import type { Passkey } from '@/types/auth';
 import { t } from '@/lib/i18n';
 
 type Props = {
     passkey: Passkey;
-    onDelete: (id: number, onError: () => void) => void;
+    onDelete: (id: number, onFinish: () => void) => void;
 };
 
 export default function PasskeyItem({ passkey, onDelete }: Props) {
     const [isDeleting, setIsDeleting] = useState(false);
+    const nameId = `passkey-${passkey.id}-name`;
 
     const handleDelete = () => {
         setIsDeleting(true);
@@ -27,73 +22,66 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
     };
 
     return (
-        <div className="flex items-center justify-between border-b p-4 last:border-b-0">
-            <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                    <KeyRound className="h-5 w-5 text-muted-foreground" />
+        <li className="flex items-center justify-between gap-2 border-b p-4 last:border-b-0">
+            <div className="flex min-w-0 items-center gap-4">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
+                    <KeyRound className="size-5 text-muted-foreground" />
                 </div>
-                <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
-                        <p className="font-medium tracking-tight">
+                <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <bdi
+                            id={nameId}
+                            className="font-medium tracking-tight wrap-anywhere"
+                        >
                             {passkey.name}
-                        </p>
+                        </bdi>
                         {passkey.authenticator && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase ring-1 ring-border ring-inset">
-                                {passkey.authenticator}
-                            </span>
+                            <ToneBadge tone="neutral">
+                                <bdi>{passkey.authenticator}</bdi>
+                            </ToneBadge>
                         )}
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                        {t('Added :time', { time: passkey.created_at_diff })}
+                    <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+                        <span>
+                            {t('Added :time', {
+                                time: passkey.created_at_diff,
+                            })}
+                        </span>
                         {passkey.last_used_at_diff && (
-                            <>
-                                <span className="mx-1 text-muted-foreground/50">
-                                    /
-                                </span>
+                            <span>
                                 {t('Last used :time', {
                                     time: passkey.last_used_at_diff,
                                 })}
-                            </>
+                            </span>
                         )}
                     </p>
                 </div>
             </div>
 
-            <Dialog>
-                <DialogTrigger asChild>
+            <ConfirmDialog
+                trigger={
                     <Button
                         variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        size="icon"
+                        className="text-destructive-foreground hover:bg-destructive/10 hover:text-destructive-foreground"
+                        disabled={isDeleting}
+                        aria-label={
+                            isDeleting ? t('Removing...') : t('Remove passkey')
+                        }
+                        aria-describedby={nameId}
                     >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">{t('Remove')}</span>
+                        {isDeleting ? <Spinner /> : <Trash2 />}
                     </Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogTitle>{t('Remove passkey')}</DialogTitle>
-                    <DialogDescription>
-                        {t(
-                            'Are you sure you want to remove the ":name" passkey? You will no longer be able to use it to sign in.',
-                            { name: passkey.name },
-                        )}
-                    </DialogDescription>
-                    <DialogFooter className="gap-2">
-                        <DialogClose asChild>
-                            <Button variant="secondary">{t('Cancel')}</Button>
-                        </DialogClose>
-                        <Button
-                            variant="destructive"
-                            onClick={handleDelete}
-                            disabled={isDeleting}
-                        >
-                            {isDeleting
-                                ? t('Removing...')
-                                : t('Remove passkey')}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </div>
+                }
+                title={t('Remove passkey')}
+                description={t(
+                    'Are you sure you want to remove the ":name" passkey? You will no longer be able to use it to sign in.',
+                    { name: `\u2068${passkey.name}\u2069` },
+                )}
+                confirmLabel={t('Remove passkey')}
+                destructive
+                onConfirm={handleDelete}
+            />
+        </li>
     );
 }
